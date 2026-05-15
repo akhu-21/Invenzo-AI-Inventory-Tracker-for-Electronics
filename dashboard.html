@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Inventory Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="brand-block">
+    <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+    <h2>System Dashboard</h2>
+  </div>
+  <div>
+    <span id="userInfo" style="margin-right: 20px;"></span>
+    <button class="btn-navbar" onclick="navigateBack()">Back</button>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="admin-container">
+  <div class="section">
+    <h3>Welcome to Inventory System</h3>
+    <p id="welcomeMessage"></p>
+    <p>This is the general dashboard. Please select an option:</p>
+    <ul style="margin-left: 20px; margin-top: 10px;">
+      <li><strong>Master Admin:</strong> Access the admin panel to manage all center users</li>
+      <li><strong>Center Users:</strong> View your center dashboard</li>
+    </ul>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+let role = localStorage.getItem("userRole");
+let username = localStorage.getItem("username");
+
+if(role === "master"){
+  document.getElementById("userInfo").textContent = "Welcome: " + username + " (Master Admin)";
+  document.getElementById("welcomeMessage").textContent = "You are logged in as Master Admin. You have access to manage all 9 centers and their users.";
+} else if(role === "center"){
+  document.getElementById("userInfo").textContent = "Welcome: " + username + " (Center User)";
+  document.getElementById("welcomeMessage").textContent = "You are logged in as a Center User. View your center dashboard to manage inventory.";
+} else {
+  window.location = "index.html";
+}
+</script>
+
+</body>
+</html>

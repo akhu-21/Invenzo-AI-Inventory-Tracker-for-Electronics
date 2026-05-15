@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Dashboard – Invenzo IoT Component Explorer, AI chat, and project builder.">
+  <title>Student Dashboard – Invenzo</title>
+  <link rel="icon" type="image/png" href="SKILLLAB.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+
+  /* ── Light animated background ── */
+  body {
+    background-color: #f0f4ff;
+    color: #1e293b;
+    overflow-x: hidden;
+  }
+
+  /* Animated dot-grid mesh */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(99,102,241,0.13) 1px, transparent 1px);
+    background-size: 36px 36px;
+    animation: meshShift 22s linear infinite;
+  }
+  @keyframes meshShift {
+    0%   { background-position: 0 0; }
+    100% { background-position: 36px 36px; }
+  }
+
+  /* Animated floating orb blobs */
+  .orb { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; }
+  .orb-1 {
+    width:520px; height:520px; top:-120px; left:-100px; opacity:0.55;
+    background: radial-gradient(circle, #c7d2fe, #e0e7ff 60%, transparent);
+    animation: orbFloat1 18s ease-in-out infinite;
+  }
+  .orb-2 {
+    width:420px; height:420px; top:35%; right:-80px; opacity:0.48;
+    background: radial-gradient(circle, #ddd6fe, #ede9fe 60%, transparent);
+    animation: orbFloat2 24s ease-in-out infinite;
+  }
+  .orb-3 {
+    width:380px; height:380px; bottom:0; left:22%; opacity:0.42;
+    background: radial-gradient(circle, #bae6fd, #e0f2fe 60%, transparent);
+    animation: orbFloat3 28s ease-in-out infinite;
+  }
+  @keyframes orbFloat1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%      { transform: translate(40px,60px) scale(1.06); }
+    66%      { transform: translate(-30px,30px) scale(0.96); }
+  }
+  @keyframes orbFloat2 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    40%      { transform: translate(-50px,40px) scale(1.08); }
+    70%      { transform: translate(30px,-20px) scale(0.95); }
+  }
+  @keyframes orbFloat3 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    30%      { transform: translate(60px,-40px) scale(1.05); }
+    60%      { transform: translate(-40px,50px) scale(0.97); }
+  }
+
+    .student-hero {
+      margin-bottom: 20px;
+      color: #cbd5e1;
+    }
+
+    .student-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+
+    .student-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeInUp 0.55s ease forwards;
+    }
+
+    .student-card h4 {
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .student-card p,
+    .student-card li {
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .student-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 22px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .section {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeInUp 0.55s ease forwards;
+    }
+
+    .section:nth-of-type(1) {
+      animation-delay: 0.08s;
+    }
+
+    .section:nth-of-type(2) {
+      animation-delay: 0.14s;
+    }
+
+    .section:nth-of-type(3) {
+      animation-delay: 0.20s;
+    }
+
+    .section:nth-of-type(4) {
+      animation-delay: 0.24s;
+    }
+
+    .section:nth-of-type(5) {
+      animation-delay: 0.30s;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatButton {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .upload-shimmer {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      min-height: 120px;
+      background: rgba(148, 163, 184, 0.08);
+      margin-top: 16px;
+      display: none;
+    }
+
+    /* Compact variant used when image preview is shown to reduce top gap */
+    .upload-shimmer.compact {
+      margin-top: 8px;
+      min-height: 40px;
+      padding: 8px 12px 14px 12px;
+    }
+
+    .upload-shimmer.active {
+      display: block;
+    }
+
+    .upload-shimmer.active::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.03) 100%);
+      transform: translateX(-110%);
+      animation: shimmer 1.8s infinite;
+    }
+
+    @keyframes shimmer {
+      100% {
+        transform: translateX(110%);
+      }
+    }
+
+    /* Loading percentage bar inside shimmer */
+    .upload-shimmer .loading-wrap {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .upload-shimmer .loading-bar {
+      flex: 1 1 auto;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .upload-shimmer .loading-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.9));
+      transition: width 260ms linear;
+    }
+
+    .upload-shimmer .loading-percentage {
+      min-width: 44px;
+      text-align: right;
+      color: #e6eef8;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    #chatToggle {
+      animation: floatButton 4.2s ease-in-out infinite;
+    }
+
+    @media (max-width: 980px) {
+      .student-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scanner-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .scanner-feed {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    #studentVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    #studentCanvas {
+      display: none;
+    }
+
+    .scanner-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+      color: #cbd5e1;
+      background:
+        radial-gradient(circle at top, rgba(99, 102, 241, 0.18), transparent 50%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+    }
+
+    .scanner-placeholder strong {
+      display: block;
+      color: #ffffff;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .scanner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scanner-status {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .scanner-metric {
+      display: grid;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .scanner-metric-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a5b4fc;
+    }
+
+    .scanner-metric-value {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .scanner-tip {
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .student-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .student-list li {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .catalog-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .catalog-item {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .catalog-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(99, 102, 241, 0.6);
+    }
+
+    .catalog-item.active {
+      border-color: rgba(99, 102, 241, 0.9);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .catalog-title {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .catalog-meta {
+      color: #a5b4fc;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    #studentNoResults {
+      color: #fca5a5;
+      font-weight: 500;
+      margin-top: 8px;
+      display: none;
+    }
+
+    #chatToggle {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.95) 0%, rgba(139, 92, 246, 0.95) 100%);
+      color: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 14px 26px rgba(99, 102, 241, 0.35);
+      z-index: 1200;
+    }
+
+    #chatPanel {
+      position: fixed;
+      right: 22px;
+      bottom: 94px;
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      min-width: 320px;
+      max-height: calc(100vh - 120px);
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      z-index: 1200;
+      display: none;
+    }
+
+    .chat-header {
+      padding: 14px 16px;
+      color: #fff;
+      background: rgba(99, 102, 241, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+    }
+
+    #chatMessages {
+      height: 320px;
+      overflow-y: auto;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .chat-msg {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 88%;
+      width: fit-content;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-msg.bot {
+      background: rgba(148, 163, 184, 0.15);
+      color: #dbeafe;
+    }
+
+    .chat-msg.user {
+      background: rgba(99, 102, 241, 0.3);
+      color: #ffffff;
+      justify-self: end;
+    }
+
+    .chat-input-wrap {
+      padding: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .chat-input-wrap input {
+      margin: 0;
+    }
+
+    @media (max-width: 980px) {
+      .student-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .student-card {
+      transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+    }
+
+    .student-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.26);
+    }
+
+    .btn-primary,
+    .btn-navbar,
+    .btn-logout {
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .btn-primary:hover,
+    .btn-navbar:hover,
+    .btn-logout:hover {
+      transform: translateY(-1px);
+    }
+
+    .profile-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .profile-modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .profile-modal {
+      width: min(560px, calc(100vw - 36px));
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      transform: translateY(-20px);
+      opacity: 0;
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .profile-modal-backdrop.active .profile-modal {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .profile-modal h3 {
+      margin-top: 0;
+      color: #ffffff;
+    }
+
+    .profile-modal .profile-field {
+      margin-bottom: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .profile-modal .profile-field label {
+      color: #a5b4fc;
+      font-size: 13px;
+    }
+
+    .profile-modal input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      color: #e2e8f0;
+      padding: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .profile-modal-close {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    /* ── Global reset & typography ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+      color: #e2e8f0;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 36px;
+      background: rgba(10, 30, 30, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.2);
+    }
+
+    .navbar h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    #studentSessionInfo {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-right: 10px;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
+      background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-navbar {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+    }
+
+    .btn-navbar:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-logout {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      margin-left: 6px;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
+    /* ── Content container ── */
+    .center-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 36px 60px;
+    }
+
+    /* ── Section headings ── */
+    .section {
+      margin-bottom: 36px;
+    }
+
+    .section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .section h3::before {
+      content: '';
+      width: 3px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #6366f1, #8b5cf6);
+      flex-shrink: 0;
+    }
+
+    /* ── Form inputs ── */
+    .form-group {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      color: #e2e8f0;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-input::placeholder {
+      color: #475569;
+    }
+
+    .form-input:focus {
+      border-color: rgba(99, 102, 241, 0.6);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    /* ── Student list item color ── */
+    .student-list li {
+      color: #cbd5e1;
+    }
+
+    /* ── Profile status text ── */
+    .profile-status {
+      font-size: 13px;
+      color: #86efac;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15,23,42,0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.4); border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.7); }
+  </style>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <div class="brand-block">
+      <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+      <div>
+        <h2>Student Dashboard</h2>
+        <span style="font-size:11px; color:#64748b; letter-spacing:0.06em; text-transform:uppercase;">Invenzo — IoT Learning Portal</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="studentSessionInfo" style="display:flex; align-items:center; gap:6px; font-size:13px; color:#94a3b8; margin-right:6px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;display:inline-block;"></span>
+      </span>
+      <button class="btn-navbar btn-profile" onclick="openStudentProfile()"><i class="fas fa-user-circle" style="margin-right:6px;"></i>Profile</button>
+      <button class="btn-navbar" onclick="window.location='onlinechecker.html'"><i class="fas fa-shield-halved" style="margin-right:6px;"></i>Online Checker</button>
+      <button class="btn-logout" onclick="studentLogout()"><i class="fas fa-right-from-bracket" style="margin-right:6px;"></i>Logout</button>
+    </div>
+  </div>
+
+  <div id="profileModalBackdrop" class="profile-modal-backdrop" onclick="closeStudentProfile(event)">
+    <div class="profile-modal" onclick="event.stopPropagation()">
+      <h3>Student Profile</h3>
+      <div class="profile-field">
+        <label for="profileName">Name</label>
+        <input id="profileName" type="text" readonly>
+      </div>
+      <div class="profile-field">
+        <label for="profileEmail">Email</label>
+        <input id="profileEmail" type="email" placeholder="Enter email">
+      </div>
+      <div class="profile-field">
+        <label for="profileStudentId">Student ID</label>
+        <input id="profileStudentId" type="text" placeholder="Enter student ID">
+      </div>
+      <div class="profile-field">
+        <label for="profileCurrentPassword">Current Password</label>
+        <input id="profileCurrentPassword" type="password" placeholder="Current password">
+      </div>
+      <div class="profile-field">
+        <label for="profileNewPassword">New Password</label>
+        <input id="profileNewPassword" type="password" placeholder="New password">
+      </div>
+      <div class="profile-field">
+        <label for="profileConfirmPassword">Confirm New Password</label>
+        <input id="profileConfirmPassword" type="password" placeholder="Confirm new password">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveStudentProfile()">Save</button>
+        <button class="profile-modal-close" onclick="closeStudentProfile()">Close</button>
+        <span id="profileStatus" class="profile-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-container">
+
+    <!-- ── Welcome Hero Banner ── -->
+    <div style="
+      background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 100%);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease 0.05s both;
+    ">
+      <!-- glow orb -->
+      <div style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.18),transparent 70%);pointer-events:none;"></div>
+      <div>
+        <p style="font-size:12px;color:#6366f1;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Welcome back 👋</p>
+        <h2 id="heroBannerName" style="font-family:'Playfair Display',serif;font-size:26px;color:#f1f5f9;margin:0 0 8px;letter-spacing:-0.02em;">Student</h2>
+        <p style="font-size:14px;color:#94a3b8;margin:0;">Explore components, identify parts with AI, and build your next IoT project.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap;">
+        <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:10px 16px;text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#4ade80;">AI</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">Powered</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3><i class="fas fa-microchip" style="font-size:20px; color:#818cf8;"></i> Explore Components</h3>
+      <p class="student-hero">Learn about electronic components — search by name, or upload an image for AI-powered identification.</p>
+
+      <div class="student-card" style="margin-bottom: 20px; padding: 16px 20px;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div style="position:relative; flex:1;">
+            <i class="fas fa-search" style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#475569; font-size:13px; pointer-events:none;"></i>
+            <input id="studentSearch" type="text" class="form-input" style="padding-left:38px;"
+              placeholder="Search keyword (arduino, esp32, sensor, motor)">
+          </div>
+          <button class="btn-primary" onclick="runStudentSearch()"><i class="fas fa-bolt" style="margin-right:6px;"></i>Search</button>
+        </div>
+      </div>
+
+      <div class="student-card" style="margin-top: 10px;">
+        <h4 style="display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-cloud-arrow-up" style="color:#818cf8;"></i> Upload Component Image
+        </h4>
+        <p id="studentUploadStatus" class="scanner-status">Choose an image to detect the component.</p>
+        <div class="scanner-actions" style="margin: 14px 0 16px;">
+          <input id="studentImageInput" type="file" accept="image/*" style="display:none;">
+          <button class="btn-primary" onclick="document.getElementById('studentImageInput').click()">
+            <i class="fas fa-upload" style="margin-right:6px;"></i>Upload Image</button>
+        </div>
+
+        <div id="studentUploadPreviewWrap" style="display:none; margin-bottom: 12px;">
+          <img id="studentUploadPreview" alt="Uploaded component"
+            style="max-width: 260px; width: 100%; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.25);">
+        </div>
+        <div id="studentUploadLoader" class="upload-shimmer"></div>
+
+        <div style="display: grid; gap: 10px;">
+          <div class="scanner-metric">
+            <span class="scanner-metric-label">Detected</span>
+            <span class="scanner-metric-value" id="studentDetectedName">None</span>
+          </div>
+          <div class="scanner-metric">
+            <span class="scanner-metric-label">Confidence</span>
+            <span class="scanner-metric-value" id="studentDetectedConfidence">-</span>
+          </div>
+          <div class="scanner-metric">
+            <span class="scanner-metric-label">Description</span>
+            <span class="scanner-metric-value" id="studentDetectedDescription">-</span>
+          </div>
+          <div class="scanner-metric">
+            <span class="scanner-metric-label">Usage</span>
+            <span class="scanner-metric-value" id="studentDetectedUsage">-</span>
+          </div>
+          <div class="scanner-metric">
+            <span class="scanner-metric-label">Working</span>
+            <span class="scanner-metric-value" id="studentDetectedWorking">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3><i class="fas fa-diagram-project" style="font-size:20px; color:#818cf8;"></i> Recommended Connections</h3>
+      <div class="student-card">
+        <h4 id="studentRecommendationTitle">Type a keyword to get recommendations</h4>
+        <ul id="studentRecommendationList" class="student-list"></ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3><i class="fas fa-screwdriver-wrench" style="font-size:20px; color:#818cf8;"></i> Project Helper</h3>
+      <div class="student-card">
+        <h4>Find Your Perfect Project</h4>
+        <p class="student-hero" style="margin-bottom: 14px;">Search for IoT projects to get a list of required
+          components and step-by-step instructions.</p>
+
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+          <div style="position:relative; flex:1;">
+            <i class="fas fa-folder-open" style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#475569; font-size:13px; pointer-events:none;"></i>
+            <input id="projectSearchInput" type="text" class="form-input" style="padding-left:38px;"
+              placeholder="Search project (e.g., smart irrigation, robot, security alarm)">
+          </div>
+          <button class="btn-primary" onclick="searchProject()"><i class="fas fa-magnifying-glass" style="margin-right:6px;"></i>Search</button>
+        </div>
+
+        <div id="projectHelperResults" style="display: none;">
+          <div id="projectLoading" class="upload-shimmer compact" style="margin: 8px 0; display: none;"></div>
+
+          <div id="projectErrorMsg" style="color: #fca5a5; display: none; margin-bottom: 12px;"></div>
+
+          <div id="projectContent" style="display: none;">
+            <div class="scanner-metric" style="margin-bottom: 12px;">
+              <span class="scanner-metric-label">Project Name</span>
+              <span class="scanner-metric-value" id="projectName">-</span>
+            </div>
+
+            <div class="scanner-metric" style="margin-bottom: 12px;">
+              <span class="scanner-metric-label">Description</span>
+              <span class="scanner-metric-value" id="projectDescription">-</span>
+            </div>
+
+            <div class="scanner-metric" style="margin-bottom: 12px;">
+              <span class="scanner-metric-label">Required Components</span>
+              <ul id="projectComponentsList" class="student-list"></ul>
+            </div>
+
+            <div class="scanner-metric" style="margin-bottom: 12px;">
+              <span class="scanner-metric-label">Build Steps</span>
+              <ol id="projectStepsList" style="color: #ffffff; margin: 8px 0 0 0; padding-left: 20px;"></ol>
+            </div>
+
+            <div class="scanner-metric" style="margin-bottom: 0;">
+              <span class="scanner-metric-label">Demo & Resources</span>
+              <div id="projectDemoLink" style="margin-top: 8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="projectPlaceholder" style="color: #cbd5e1; text-align: center; padding: 20px 0;">
+          <p>Enter a project name to see components and instructions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="chatToggle" aria-label="Open chatbot" title="Student AI Chat" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;"><i class="fas fa-robot"></i><span style="font-size:11px;font-weight:700;letter-spacing:0.04em;">AI</span></button>
+  <div id="chatPanel">
+    <div class="chat-header" style="display:flex;align-items:center;gap:10px;">
+      <i class="fas fa-robot" style="color:#818cf8;"></i>
+      <span>Student AI Assistant</span>
+      <span style="font-size:11px;color:#64748b;margin-left:auto;">Ask anything about electronics</span>
+    </div>
+    <div id="chatMessages"></div>
+    <div class="chat-input-wrap">
+      <input id="chatInput" type="text" class="form-input"
+        placeholder="Ask anything about electronics, boards, or projects">
+      <button class="btn-primary" onclick="sendChatMessage()" style="white-space:nowrap;"><i class="fas fa-paper-plane" style="margin-right:5px;"></i>Send</button>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem('userRole') !== 'student') {
+      window.location = 'student-login.html';
+    }
+
+    const studentUsername = localStorage.getItem('studentUsername') || 'Student';
+    const studentSessionInfo = document.getElementById('studentSessionInfo');
+    if (studentSessionInfo) {
+      // Append username text after the green dot span already in the HTML
+      const textNode = document.createTextNode(`${studentUsername}`);
+      studentSessionInfo.appendChild(textNode);
+    }
+    // Update hero banner name
+    const heroBannerName = document.getElementById('heroBannerName');
+    if (heroBannerName) heroBannerName.textContent = studentUsername;
+
+
+    function openStudentProfile() {
+      const backdrop = document.getElementById('profileModalBackdrop');
+      if (!backdrop) return;
+      loadStudentProfile();
+      backdrop.classList.add('active');
+    }
+
+    function closeStudentProfile(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const backdrop = document.getElementById('profileModalBackdrop');
+      if (!backdrop) return;
+      backdrop.classList.remove('active');
+    }
+
+    function getStudentUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('studentUsers') || '[]');
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function saveStudentUsers(users) {
+      localStorage.setItem('studentUsers', JSON.stringify(users));
+    }
+
+    function loadStudentProfile() {
+      const profile = JSON.parse(localStorage.getItem('studentProfile') || '{}');
+      const nameEl = document.getElementById('profileName');
+      const emailEl = document.getElementById('profileEmail');
+      const studentIdEl = document.getElementById('profileStudentId');
+      const currentPasswordEl = document.getElementById('profileCurrentPassword');
+      const newPasswordEl = document.getElementById('profileNewPassword');
+      const confirmPasswordEl = document.getElementById('profileConfirmPassword');
+
+      if (nameEl) nameEl.value = profile.name || studentUsername;
+      if (emailEl) emailEl.value = profile.email || '';
+      if (studentIdEl) studentIdEl.value = profile.studentId || '';
+      if (currentPasswordEl) currentPasswordEl.value = '';
+      if (newPasswordEl) newPasswordEl.value = '';
+      if (confirmPasswordEl) confirmPasswordEl.value = '';
+    }
+
+    function saveStudentProfile() {
+      const emailEl = document.getElementById('profileEmail');
+      const studentIdEl = document.getElementById('profileStudentId');
+      const currentPasswordEl = document.getElementById('profileCurrentPassword');
+      const newPasswordEl = document.getElementById('profileNewPassword');
+      const confirmPasswordEl = document.getElementById('profileConfirmPassword');
+      const statusEl = document.getElementById('profileStatus');
+
+      const email = emailEl ? emailEl.value.trim() : '';
+      const studentId = studentIdEl ? studentIdEl.value.trim() : '';
+      const currentPassword = currentPasswordEl ? currentPasswordEl.value : '';
+      const newPassword = newPasswordEl ? newPasswordEl.value : '';
+      const confirmPassword = confirmPasswordEl ? confirmPasswordEl.value : '';
+
+      const profile = {
+        name: studentUsername,
+        email,
+        studentId
+      };
+
+      if (currentPassword || newPassword || confirmPassword) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          if (statusEl) statusEl.textContent = 'Fill all password fields to reset password.';
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          if (statusEl) statusEl.textContent = 'New password must be at least 6 characters.';
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          if (statusEl) statusEl.textContent = 'New passwords do not match.';
+          return;
+        }
+
+        const users = getStudentUsers();
+        const userIndex = users.findIndex((entry) => entry.username.toLowerCase() === studentUsername.toLowerCase());
+
+        if (userIndex === -1) {
+          if (statusEl) statusEl.textContent = 'Student account not found.';
+          return;
+        }
+
+        if (users[userIndex].password !== currentPassword) {
+          if (statusEl) statusEl.textContent = 'Current password is incorrect.';
+          return;
+        }
+
+        users[userIndex].password = newPassword;
+        saveStudentUsers(users);
+      }
+
+      localStorage.setItem('studentProfile', JSON.stringify(profile));
+      if (statusEl) {
+        statusEl.textContent = 'Saved successfully.';
+        setTimeout(() => {
+          if (statusEl) statusEl.textContent = '';
+        }, 2200);
+      }
+    }
+
+    function studentLogout() {
+      localStorage.removeItem('studentUsername');
+      localStorage.removeItem('userRole');
+      window.location = 'student-login.html';
+    }
+
+    const COMPONENTS = {
+      "arduino uno": {
+        displayName: "Arduino Uno",
+        description: "A beginner-friendly microcontroller board for sensors, motors, and automation prototypes.",
+        essentials: ["USB cable", "Breadboard", "Jumper wires", "Resistors", "Sensor modules"]
+      },
+      "esp32": {
+        displayName: "ESP32",
+        description: "A microcontroller board with built-in WiFi and Bluetooth, ideal for IoT projects.",
+        essentials: ["USB cable", "Breadboard", "Jumper wires", "DHT11/DHT22 sensor", "Relay module"]
+      },
+      "raspberry pi pico": {
+        displayName: "Raspberry Pi Pico",
+        description: "A low-cost microcontroller board suitable for control systems and embedded projects.",
+        essentials: ["Micro USB cable", "Breadboard", "Jumper wires", "Push buttons", "I2C sensors"]
+      },
+      "relay module": {
+        displayName: "Relay Module",
+        description: "Switches high-voltage or high-current devices using a low-voltage controller signal.",
+        essentials: ["Microcontroller (Arduino/ESP32)", "External power source", "Jumper wires"]
+      },
+      "servo motor": {
+        displayName: "Servo Motor",
+        description: "Provides precise angular movement for robotic arms, locks, and pointing mechanisms.",
+        essentials: ["PWM-capable microcontroller pin", "5V supply", "Common ground wiring"]
+      },
+      "ultrasonic sensor": {
+        displayName: "Ultrasonic Sensor HC-SR04",
+        description: "Measures distance using ultrasonic echo timing.",
+        essentials: ["Trigger and Echo GPIO pins", "5V power", "Jumper wires"]
+      },
+      "dht11": {
+        displayName: "DHT11 Sensor",
+        description: "Basic temperature and humidity sensor for environment monitoring.",
+        essentials: ["Digital GPIO pin", "Power pin", "Ground pin", "Optional pull-up resistor"]
+      },
+      "breadboard": {
+        displayName: "Breadboard",
+        description: "A solderless board to quickly connect and test circuits.",
+        essentials: ["Jumper wires", "Power source", "Components to prototype"]
+      },
+      "jumper wires": {
+        displayName: "Jumper Wires",
+        description: "Flexible connectors used to build temporary circuit connections.",
+        essentials: ["Breadboard", "Controller board", "Sensors/actuators"]
+      }
+    };
+
+    const RECOMMENDATION_PRESETS = [
+      {
+        keys: ["arduino", "aurduino", "uno"],
+        title: "Recommended with Arduino",
+        items: ["Breadboard", "Jumper wires", "Resistors", "LEDs", "Ultrasonic Sensor HC-SR04", "Servo Motor"]
+      },
+      {
+        keys: ["esp32", "wifi", "bluetooth", "iot"],
+        title: "Recommended with ESP32",
+        items: ["Breadboard", "Jumper wires", "DHT11 Sensor", "Relay Module", "Buzzer", "Power module"]
+      },
+      {
+        keys: ["pico", "raspberry"],
+        title: "Recommended with Raspberry Pi Pico",
+        items: ["Breadboard", "Jumper wires", "I2C Display", "Ultrasonic Sensor", "Servo Motor"]
+      },
+      {
+        keys: ["motor", "robot"],
+        title: "Recommended for Motor/Robot Projects",
+        items: ["Motor Driver", "Servo Motor", "Battery Pack", "Jumper wires", "Controller board"]
+      },
+      {
+        keys: ["sensor", "temperature", "humidity", "distance"],
+        title: "Recommended Sensor Kit",
+        items: ["DHT11 Sensor", "Ultrasonic Sensor", "LDR", "Breadboard", "Jumper wires"]
+      }
+    ];
+
+    function normalize(value) {
+      return String(value || "").toLowerCase().trim().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ");
+    }
+
+    function updateRecommendations(queryText) {
+      const normalized = normalize(queryText);
+      const list = document.getElementById("studentRecommendationList");
+      const title = document.getElementById("studentRecommendationTitle");
+
+      list.innerHTML = "";
+
+      const matchedPreset = RECOMMENDATION_PRESETS.find((preset) => preset.keys.some((key) => normalized.includes(key)));
+
+      if (!normalized) {
+        title.textContent = "Type a keyword to get recommendations";
+        return;
+      }
+
+      if (!matchedPreset) {
+        title.textContent = "No direct preset found. Try: arduino, esp32, pico, motor, sensor, wifi";
+        return;
+      }
+
+      title.textContent = matchedPreset.title;
+      matchedPreset.items.forEach((entry) => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        list.appendChild(li);
+      });
+    }
+
+    function runStudentSearch() {
+      const searchValue = document.getElementById("studentSearch").value;
+      updateRecommendations(searchValue);
+    }
+
+    document.getElementById("studentSearch").addEventListener("input", runStudentSearch);
+    document.getElementById("studentSearch").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        runStudentSearch();
+      }
+    });
+
+    function fallbackChatResponse(question) {
+      const q = normalize(question);
+
+      if (q.includes("hello") || q.includes("hi") || q.includes("hey")) {
+        return "Hi! I am your student lab AI assistant. Ask me about parts, wiring, coding, or project ideas and I will guide you.";
+      }
+      if (q.includes("arduino") || q.includes("aurduino") || q.includes("uno")) {
+        return "For Arduino projects, use a breadboard, jumper wires, resistors, LEDs, and one sensor such as HC-SR04 or DHT11. Start with a simple blink sketch and then connect the sensor step by step.";
+      }
+      if (q.includes("esp32") || q.includes("wifi") || q.includes("bluetooth")) {
+        return "For ESP32, use a USB cable, breadboard, jumper wires, and a sensor module. Select the correct board and port in your IDE and upload a simple example before adding more components.";
+      }
+      if (q.includes("pico") || q.includes("raspberry")) {
+        return "For Raspberry Pi Pico, use a micro USB cable, breadboard, jumper wires, and I2C sensors or servos. It works well for small embedded projects with low power.";
+      }
+      if (q.includes("sensor")) {
+        return "Try DHT11 for temperature/humidity or HC-SR04 for distance. Connect VCC, GND, and the signal pin, then test with example code to verify the sensor output.";
+      }
+      if (q.includes("motor") || q.includes("robot")) {
+        return "Use a motor driver for DC motors and a stable power source. For servo motors, power with 5V and use a PWM pin from the controller.";
+      }
+      if (q.includes("help") || q.includes("how") || q.includes("can i")) {
+        return "Tell me your project goal or what components you have, and I will suggest the next steps or the right parts to connect.";
+      }
+
+      return "Ask me anything about electronics, components, wiring, or project ideas and I will help you with clear steps.";
+    }
+
+    const studentImageInput = document.getElementById("studentImageInput");
+    const studentUploadStatus = document.getElementById("studentUploadStatus");
+    const studentUploadPreviewWrap = document.getElementById("studentUploadPreviewWrap");
+    const studentUploadLoader = document.getElementById("studentUploadLoader");
+    const studentUploadPreview = document.getElementById("studentUploadPreview");
+    const studentDetectedName = document.getElementById("studentDetectedName");
+    const studentDetectedConfidence = document.getElementById("studentDetectedConfidence");
+    const studentDetectedDescription = document.getElementById("studentDetectedDescription");
+    const studentDetectedUsage = document.getElementById("studentDetectedUsage");
+    const studentDetectedWorking = document.getElementById("studentDetectedWorking");
+
+    function setUploadStatus(message, isError = false, loading = false) {
+      if (!studentUploadStatus) return;
+      studentUploadStatus.textContent = message;
+      studentUploadStatus.style.color = isError ? "#fca5a5" : "#cbd5e1";
+
+      if (studentUploadLoader) {
+        if (loading) {
+          startLoading('studentUploadLoader');
+        } else {
+          stopLoading('studentUploadLoader', !isError);
+        }
+      }
+    }
+
+    function normalizeComponentLabel(value) {
+      const text = String(value || "").trim();
+      const lower = text.toLowerCase();
+      if (!text) return "Product Mismatch";
+      if (lower.includes("no components") || lower.includes("no component") || lower.includes("no component detected")) {
+        return "Product Mismatch";
+      }
+      return text;
+    }
+
+    function setUploadResult(payload) {
+      const detection = (payload && payload.detection) || {};
+      const info = (payload && payload.component_info) || {};
+      const componentName = normalizeComponentLabel(info.component_name || detection.component_name || "Product Mismatch");
+      const confidence = Number(detection.confidence || 0);
+
+      if (studentDetectedName) studentDetectedName.textContent = componentName;
+      if (studentDetectedConfidence) studentDetectedConfidence.textContent = detection.component_name ? `${Math.round(confidence * 100)}%` : "-";
+      if (studentDetectedDescription) studentDetectedDescription.textContent = info.description || "-";
+      if (studentDetectedUsage) studentDetectedUsage.textContent = info.usage || "-";
+      if (studentDetectedWorking) studentDetectedWorking.textContent = info.working || "-";
+
+      if (detection.component_name && componentName !== "Product Mismatch") {
+        const searchInput = document.getElementById("studentSearch");
+        if (searchInput) {
+          searchInput.value = componentName;
+        }
+        updateRecommendations(componentName);
+      }
+    }
+
+    async function detectUploadedImage(file) {
+      const fileReader = new FileReader();
+
+      fileReader.onload = async () => {
+        const imageData = String(fileReader.result || "");
+        if (!imageData) {
+          setUploadStatus("Failed to read selected image.", true);
+          return;
+        }
+
+        if (studentUploadPreview && studentUploadPreviewWrap) {
+          studentUploadPreview.src = imageData;
+          studentUploadPreviewWrap.style.display = "block";
+          if (studentUploadLoader) studentUploadLoader.classList.add('compact');
+        }
+
+        setUploadStatus("Analyzing uploaded image...", false, true);
+
+        try {
+          const response = await fetch("/api/components/identify", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ image_base64: imageData })
+          });
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(payload.error || "Component detection failed.");
+          }
+
+          setUploadResult(payload);
+
+          if (payload && payload.detection && normalizeComponentLabel(payload.component_info && payload.component_info.component_name || payload.detection.component_name) !== "Product Mismatch") {
+            setUploadStatus(`Detected ${payload.component_info.component_name}.`);
+          } else {
+            setUploadStatus("Product mismatch. Try a clearer image.", true);
+          }
+        } catch (err) {
+          setUploadStatus(err.message || "Detection failed.", true);
+        }
+      };
+
+      fileReader.onerror = () => {
+        setUploadStatus("Unable to load file.", true);
+      };
+
+      fileReader.readAsDataURL(file);
+    }
+
+    if (studentImageInput) {
+      studentImageInput.addEventListener("change", (event) => {
+        const selectedFile = event.target.files && event.target.files[0];
+        if (!selectedFile) {
+          return;
+        }
+
+        if (!selectedFile.type.startsWith("image/")) {
+          setUploadStatus("Please choose an image file.", true);
+          return;
+        }
+
+        detectUploadedImage(selectedFile);
+      });
+    }
+
+    async function getStudentChatReply(question) {
+      const response = await fetch('/api/student-chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: question })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const errorMessage = payload && payload.error ? String(payload.error) : 'Chat service unavailable.';
+        throw new Error(errorMessage);
+      }
+
+      const reply = payload && typeof payload.reply === 'string' ? payload.reply.trim() : '';
+      if (!reply) {
+        throw new Error('Empty chat response.');
+      }
+
+      return reply;
+    }
+
+    function appendChatMessage(role, text) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = `chat-msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const value = input.value.trim();
+      if (!value) return;
+
+      appendChatMessage("user", value);
+      input.value = "";
+
+      let reply;
+      try {
+        reply = await getStudentChatReply(value);
+      } catch (_err) {
+        reply = "AI chat is unavailable right now. Please check the server API keys or try again later.";
+      }
+
+      appendChatMessage("bot", reply);
+    }
+
+    document.getElementById("chatInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    const chatToggle = document.getElementById("chatToggle");
+    const chatPanel = document.getElementById("chatPanel");
+    chatToggle.addEventListener("click", () => {
+      const willOpen = chatPanel.style.display === "none" || chatPanel.style.display === "";
+      chatPanel.style.display = willOpen ? "block" : "none";
+      if (willOpen && document.getElementById("chatMessages").children.length === 0) {
+        appendChatMessage("bot", "Hi! I'm your student AI assistant. Ask me about circuits, components, wiring, or project ideas.");
+      }
+    });
+
+    // 🎯 PROJECT HELPER FUNCTIONALITY
+    const PROJECT_DATABASE = {
+      "smart light": {
+        components: ["Arduino", "LED", "Resistor"],
+        description: "An intelligent lighting system that can be controlled remotely or on a schedule.",
+        steps: [
+          "Connect LED with resistor in series to Arduino digital pin",
+          "Upload code to control LED brightness with PWM",
+          "Add input method (button or WiFi command)",
+          "Test the lighting control system"
+        ]
+      },
+      "automatic street light": {
+        components: ["Arduino", "LDR Sensor", "LED", "Resistor"],
+        description: "A street light that automatically turns on when it gets dark and off during the day.",
+        steps: [
+          "Connect LDR sensor to Arduino analog pin",
+          "Connect LED to digital pin via resistor",
+          "Read light levels from LDR sensor",
+          "Set threshold to toggle LED on/off",
+          "Test at different light conditions"
+        ]
+      },
+      "smart irrigation": {
+        components: ["Arduino", "Soil Moisture Sensor", "Water Pump", "Relay Module"],
+        description: "An automated irrigation system that monitors soil moisture and waters plants when needed.",
+        steps: [
+          "Connect soil moisture sensor to Arduino analog pin",
+          "Connect relay module to Arduino digital pin",
+          "Connect water pump to relay module",
+          "Program Arduino to read soil moisture levels",
+          "Set threshold to activate pump when soil is dry",
+          "Test system with water container and verify pump operation"
+        ]
+      },
+      "plant watering system": {
+        components: ["Arduino", "Soil Moisture Sensor", "Water Pump"],
+        description: "Automated plant watering that checks soil moisture and waters plants as needed.",
+        steps: [
+          "Install soil moisture sensor in plant soil",
+          "Connect sensor to Arduino analog input",
+          "Connect pump to relay or transistor",
+          "Write code to trigger pump based on moisture readings",
+          "Calibrate moisture thresholds",
+          "Test with actual plants"
+        ]
+      },
+      "smart home automation": {
+        components: ["Arduino", "Relay Module", "Ultrasonic Sensor", "Buzzer"],
+        description: "Control home appliances like lights, fans, and doors using sensors and automation.",
+        steps: [
+          "Connect relay modules to control different appliances",
+          "Add ultrasonic sensor for motion/presence detection",
+          "Program automation logic based on time and sensor inputs",
+          "Add buzzer for alerts",
+          "Integrate all systems and test safely"
+        ]
+      },
+      "smart parking system": {
+        components: ["Arduino", "Ultrasonic Sensor", "LED"],
+        description: "Detect parking spaces availability using ultrasonic sensors and display status with LEDs.",
+        steps: [
+          "Install ultrasonic sensors in parking spaces",
+          "Connect sensors to Arduino digital pins",
+          "Use LEDs (green/red) to show space availability",
+          "Measure distance to detect vehicle presence",
+          "Display status on LED or LCD",
+          "Test with vehicles"
+        ]
+      },
+      "fire detection system": {
+        components: ["Arduino", "Flame Sensor", "Buzzer", "LED"],
+        description: "A safety system that detects flames or fire and triggers an alarm.",
+        steps: [
+          "Connect flame sensor to Arduino digital or analog pin",
+          "Connect buzzer and LED to digital pins",
+          "Program to detect flame sensor triggers",
+          "Activate buzzer and LED when fire detected",
+          "Add delay to prevent false alarms",
+          "Test with safe heat source or testing mode"
+        ]
+      },
+      "gas leakage detection": {
+        components: ["Arduino", "Gas Sensor", "Buzzer"],
+        description: "An alarm system that detects harmful gas leaks and alerts occupants.",
+        steps: [
+          "Connect gas sensor to Arduino analog pin",
+          "Calibrate sensor in clean air",
+          "Read gas concentration levels",
+          "Set safe threshold for detection",
+          "Trigger buzzer when gas detected",
+          "Test with controlled gas exposure"
+        ]
+      },
+      "temperature monitoring": {
+        components: ["Arduino", "Temperature Sensor", "LCD Display"],
+        description: "Monitor and display real-time temperature using a sensor and LCD screen.",
+        steps: [
+          "Connect temperature sensor (DHT11/DHT22) to Arduino",
+          "Connect LCD display via I2C or parallel",
+          "Read temperature values from sensor",
+          "Display on LCD in real-time",
+          "Add data logging if needed",
+          "Test with temperature variations"
+        ]
+      },
+      "weather monitoring system": {
+        components: ["Arduino", "Temperature Sensor", "Humidity Sensor"],
+        description: "Collect and monitor weather data including temperature and humidity.",
+        steps: [
+          "Connect temperature and humidity sensors",
+          "Install sensors in weatherproof enclosure",
+          "Read data from both sensors",
+          "Process and store readings",
+          "Display on LCD or send to cloud",
+          "Analyze weather patterns over time"
+        ]
+      },
+      "motion detection system": {
+        components: ["Arduino", "PIR Sensor", "Buzzer", "LED"],
+        description: "Detect motion and trigger alarms or lights for security or automation.",
+        steps: [
+          "Connect PIR sensor to Arduino digital pin",
+          "Connect buzzer and LED to digital pins",
+          "Allow PIR sensor to stabilize (30-60 seconds)",
+          "Read motion detection signal",
+          "Trigger buzzer/LED when motion detected",
+          "Add delay to prevent repeated triggers"
+        ]
+      },
+      "security alarm system": {
+        components: ["Arduino", "PIR Sensor", "Buzzer"],
+        description: "A motion-triggered security alarm system for home or office protection.",
+        steps: [
+          "Install PIR sensor in monitoring area",
+          "Connect sensor to Arduino input pin",
+          "Connect buzzer to digital output",
+          "Program detection logic",
+          "Add alarm activation delay",
+          "Test with motion in the area"
+        ]
+      },
+      "water level indicator": {
+        components: ["Arduino", "Water Level Sensor", "LED", "Buzzer"],
+        description: "Monitor water tank levels and alert when water is low or tank is full.",
+        steps: [
+          "Install water level sensor in tank",
+          "Connect sensor to Arduino analog pin",
+          "Read water level values",
+          "Map sensor values to tank percentage",
+          "Activate LED/buzzer at low levels",
+          "Calibrate min/max sensor readings"
+        ]
+      },
+      "smart dustbin": {
+        components: ["Arduino", "Ultrasonic Sensor", "Servo Motor"],
+        description: "An automated trash bin that opens when someone approaches it.",
+        steps: [
+          "Connect ultrasonic sensor for distance detection",
+          "Connect servo motor to control lid",
+          "Detect approaching person using sensor",
+          "Trigger servo to open lid",
+          "Add delay before closing lid",
+          "Test approach detection and servo movement"
+        ]
+      },
+      "line follower robot": {
+        components: ["Arduino", "IR Sensor", "Motor Driver", "Wheels"],
+        description: "A robot that automatically follows a black line drawn on the ground.",
+        steps: [
+          "Build robot chassis with wheels",
+          "Connect IR sensors (left and right) for line detection",
+          "Connect motor driver to control wheel motors",
+          "Program line following logic (left/right/straight)",
+          "Calibrate sensor sensitivity",
+          "Test on different line patterns and speeds"
+        ]
+      },
+      "obstacle avoiding robot": {
+        components: ["Arduino", "Ultrasonic Sensor", "Motor Driver"],
+        description: "A mobile robot that detects obstacles and moves around them automatically.",
+        steps: [
+          "Build robot with wheels and motors",
+          "Mount ultrasonic sensor at front",
+          "Connect motor driver to Arduino",
+          "Program obstacle detection logic",
+          "Plan route when obstacle detected",
+          "Test navigation in various environments"
+        ]
+      },
+      "smart door lock": {
+        components: ["Arduino", "Keypad", "Servo Motor", "Buzzer"],
+        description: "An electronic door lock system controlled by a numeric keypad.",
+        steps: [
+          "Connect keypad to Arduino digital pins",
+          "Connect servo motor to control lock mechanism",
+          "Program keypad scanning and password matching",
+          "Activate servo to unlock when password correct",
+          "Add buzzer for feedback",
+          "Test with multiple passwords and lock/unlock cycles"
+        ]
+      },
+      "home energy monitor": {
+        components: ["Arduino", "Current Sensor", "LCD Display"],
+        description: "Monitor electrical energy consumption in your home.",
+        steps: [
+          "Connect current sensor to Arduino analog input",
+          "Calibrate sensor with known current",
+          "Read current values continuously",
+          "Calculate power consumption",
+          "Display on LCD",
+          "Track energy usage over time"
+        ]
+      },
+      "smart fan system": {
+        components: ["Arduino", "Temperature Sensor", "Relay Module"],
+        description: "An automated fan that runs based on room temperature.",
+        steps: [
+          "Connect temperature sensor to Arduino",
+          "Connect relay module to control fan",
+          "Read temperature continuously",
+          "Set temperature thresholds for fan on/off",
+          "Control fan through relay",
+          "Test at different temperatures"
+        ]
+      },
+      "digital thermometer": {
+        components: ["Arduino", "Temperature Sensor", "LCD Display"],
+        description: "A digital thermometer that displays temperature on an LCD screen.",
+        steps: [
+          "Connect temperature sensor to Arduino",
+          "Connect LCD display",
+          "Read temperature from sensor",
+          "Format temperature reading",
+          "Display on LCD continuously",
+          "Add temperature range warnings"
+        ]
+      },
+      "smart gardening system": {
+        components: ["Arduino", "Soil Moisture Sensor", "Light Sensor", "Temperature Sensor", "Water Pump", "Relay Module"],
+        description: "An intelligent gardening system that monitors soil moisture, light, and temperature to optimize plant growth.",
+        steps: [
+          "Install soil moisture sensor in plant soil",
+          "Connect light sensor to Arduino analog pin",
+          "Connect temperature sensor to Arduino",
+          "Connect relay module to water pump",
+          "Program Arduino to monitor all sensors",
+          "Set thresholds for watering and lighting",
+          "Activate pump and lights based on sensor readings",
+          "Test with actual plants over time"
+        ]
+      },
+      "automated gardening": {
+        components: ["Arduino", "Soil Moisture Sensor", "Water Pump", "Relay Module", "Timer Module"],
+        description: "An automated system that waters plants based on soil moisture levels and time schedules.",
+        steps: [
+          "Design water delivery system with pump",
+          "Install soil moisture sensors for each plant zone",
+          "Connect relay module to control water pump",
+          "Program watering schedule based on time and moisture",
+          "Add failsafe mechanisms for pump control",
+          "Test pump activation and water delivery",
+          "Monitor and adjust thresholds based on plant response"
+        ]
+      },
+      "plant health monitoring": {
+        components: ["Arduino", "Soil Moisture Sensor", "Temperature Sensor", "Light Sensor", "LCD Display"],
+        description: "Monitor the health of plants by tracking soil moisture, temperature, and light exposure in real-time.",
+        steps: [
+          "Connect all environmental sensors to Arduino",
+          "Read sensor values continuously",
+          "Calculate plant health score based on sensor data",
+          "Display health information on LCD",
+          "Log sensor data for analysis",
+          "Set normal ranges for healthy plants",
+          "Alert when conditions are not optimal"
+        ]
+      },
+      "greenhouse automation": {
+        components: ["Arduino", "Temperature Sensor", "Humidity Sensor", "Light Sensor", "Relay Module", "Servo Motor"],
+        description: "Control greenhouse conditions automatically including temperature, humidity, and ventilation.",
+        steps: [
+          "Install environmental sensors throughout greenhouse",
+          "Connect temperature and humidity sensors",
+          "Add light sensor for day/night cycles",
+          "Connect relay modules for heating/cooling systems",
+          "Add servo motor to control vents",
+          "Program climate control logic",
+          "Test all systems in various weather conditions"
+        ]
+      }
+    };
+
+    function searchProject() {
+      const searchInput = document.getElementById("projectSearchInput");
+      const searchTerm = searchInput.value.trim().toLowerCase();
+
+      if (!searchTerm) {
+        alert("Please enter a project name to search.");
+        return;
+      }
+
+      displayProjectResults(searchTerm);
+    }
+
+    function calculateSimilarity(searchTerm, projectKey) {
+      const searchWords = searchTerm.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      const projectWords = projectKey.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+
+      let matchCount = 0;
+      let maxMatches = Math.max(searchWords.length, projectWords.length);
+
+      // Check for word matches and similar words
+      for (const searchWord of searchWords) {
+        for (const projectWord of projectWords) {
+          // Exact match
+          if (searchWord === projectWord) {
+            matchCount += 2;
+          }
+          // Substring match (one contains the other)
+          else if (searchWord.includes(projectWord) || projectWord.includes(searchWord)) {
+            matchCount += 1;
+          }
+          // Similar words (e.g., "avoidance" vs "avoiding", "robot" vs "robotic")
+          else if (
+            (searchWord.startsWith(projectWord.substring(0, 4)) && projectWord.length > 4) ||
+            (projectWord.startsWith(searchWord.substring(0, 4)) && searchWord.length > 4)
+          ) {
+            matchCount += 1;
+          }
+        }
+      }
+
+      // Exact phrase match gets highest priority
+      if (projectKey.toLowerCase().includes(searchTerm.toLowerCase())) {
+        matchCount += 10;
+      }
+
+      return matchCount;
+    }
+
+    function displayProjectResults(searchTerm) {
+      const resultsContainer = document.getElementById("projectHelperResults");
+      const placeholder = document.getElementById("projectPlaceholder");
+      const loadingEl = document.getElementById("projectLoading");
+      const errorEl = document.getElementById("projectErrorMsg");
+      const contentEl = document.getElementById("projectContent");
+
+      // Show loading state
+      resultsContainer.style.display = "block";
+      placeholder.style.display = "none";
+      contentEl.style.display = "none";
+      startLoading('projectLoading');
+      errorEl.style.display = "none";
+
+      // Search with intelligent similarity matching
+      let bestMatch = null;
+      let bestScore = -1;
+      let bestKey = null;
+
+      for (const [key, value] of Object.entries(PROJECT_DATABASE)) {
+        const score = calculateSimilarity(searchTerm, key);
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = value;
+          bestKey = key;
+        }
+      }
+
+      // If we found a match with at least some similarity, use it
+      if (bestMatch && bestScore > 0) {
+        stopLoading('projectLoading', true);
+        // Fetch YouTube link from server for the local project
+        fetchYouTubeLinkAndDisplay(bestKey, bestMatch);
+        contentEl.style.display = "block";
+      } else {
+        // No good match in local database - query ML model
+        queryMLProjectModel(searchTerm);
+      }
+    }
+
+    function displayProjectContent(projectName, projectData) {
+      document.getElementById("projectName").textContent = projectName.charAt(0).toUpperCase() + projectName.slice(1);
+      document.getElementById("projectDescription").textContent = projectData.description;
+
+      // Display components
+      const componentsList = document.getElementById("projectComponentsList");
+      componentsList.innerHTML = "";
+      projectData.components.forEach((comp) => {
+        const li = document.createElement("li");
+        li.textContent = comp;
+        componentsList.appendChild(li);
+      });
+
+      // Display steps
+      const stepsList = document.getElementById("projectStepsList");
+      stepsList.innerHTML = "";
+      projectData.steps.forEach((step) => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        li.style.color = "#cbd5e1";
+        li.style.marginBottom = "8px";
+        li.style.lineHeight = "1.5";
+        stepsList.appendChild(li);
+      });
+
+      // Display YouTube demo link if available
+      const demoLinkDiv = document.getElementById("projectDemoLink");
+      demoLinkDiv.innerHTML = "";
+      const demoUrl = projectData.demo_youtube || (projectData.demo_youtube_all && projectData.demo_youtube_all[0]) || '';
+
+      if (demoUrl) {
+        const link = document.createElement("a");
+        link.href = demoUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.color = "#60a5fa";
+        link.style.textDecoration = "none";
+        link.style.fontWeight = "500";
+        link.style.display = "inline-flex";
+        link.style.alignItems = "center";
+        link.style.gap = "8px";
+        link.innerHTML = '<i class="fab fa-youtube" style="color: #ef4444;"></i>Watch Demo Video on YouTube';
+        link.addEventListener("mouseenter", () => { link.style.textDecoration = "underline"; });
+        link.addEventListener("mouseleave", () => { link.style.textDecoration = "none"; });
+        demoLinkDiv.appendChild(link);
+      } else {
+        const query = encodeURIComponent(`${projectName} project tutorial`);
+        const searchUrl = `https://www.youtube.com/results?search_query=${query}`;
+        const searchLink = document.createElement("a");
+        searchLink.href = searchUrl;
+        searchLink.target = "_blank";
+        searchLink.rel = "noopener noreferrer";
+        searchLink.style.color = "#60a5fa";
+        searchLink.style.textDecoration = "none";
+        searchLink.style.fontWeight = "500";
+        searchLink.style.display = "inline-flex";
+        searchLink.style.alignItems = "center";
+        searchLink.style.gap = "8px";
+        searchLink.innerHTML = '<i class="fas fa-search" style="color:#f8fafc;"></i>Search YouTube for project tutorials';
+        searchLink.addEventListener("mouseenter", () => { searchLink.style.textDecoration = "underline"; });
+        searchLink.addEventListener("mouseleave", () => { searchLink.style.textDecoration = "none"; });
+        demoLinkDiv.appendChild(searchLink);
+      }
+    }
+
+    async function fetchYouTubeLinkAndDisplay(projectName, projectData) {
+      try {
+        const response = await fetch("/api/project-helper/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project: projectName })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.demo_youtube) {
+            projectData.demo_youtube = data.demo_youtube;
+          }
+        }
+      } catch (_err) {
+        // Silently fail - display project without YouTube link
+      }
+
+      displayProjectContent(projectName, projectData);
+    }
+
+    async function queryMLProjectModel(searchTerm) {
+      const contentEl = document.getElementById("projectContent");
+      const loadingEl = document.getElementById("projectLoading");
+      const errorEl = document.getElementById("projectErrorMsg");
+
+      try {
+        // Set timeout to prevent hanging
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Request timeout")), 5000)
+        );
+
+        const response = await Promise.race([
+          fetch("/api/project-helper/search", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ project: searchTerm })
+          }),
+          timeoutPromise
+        ]);
+
+        stopLoading('projectLoading', true);
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || "Failed to get project recommendations.");
+        }
+
+        const data = await response.json();
+
+        // Always treat as success even if partial data
+        if (data.project_name) {
+          const projectData = {
+            description: data.description || `Advanced ${searchTerm} IoT system`,
+            components: data.components || ['Arduino', 'Sensors', 'Relay Module', 'Power Supply'],
+            steps: data.steps || generateGenericSteps(searchTerm),
+            demo_youtube: data.demo_youtube || ''
+          };
+
+          displayProjectContent(data.project_name, projectData);
+          contentEl.style.display = "block";
+          return;
+        }
+
+        throw new Error("No project data returned.");
+      } catch (err) {
+        stopLoading('projectLoading', false);
+
+        // Always provide a fallback result
+        const fallbackProject = `${searchTerm} IoT System`;
+        const fallbackData = {
+          description: `An intelligent IoT automation system for ${searchTerm}. Uses Arduino/ESP32 microcontroller with sensors and relays to monitor and control ${searchTerm} processes in real-time.`,
+          components: ['Arduino/ESP32 Microcontroller', 'Environmental Sensors', 'Relay Modules', 'Power Supply Unit', 'Wireless Communication Module'],
+          steps: generateGenericSteps(searchTerm),
+          demo_youtube: ''
+        };
+
+        displayProjectContent(fallbackProject, fallbackData);
+        document.getElementById("projectContent").style.display = "block";
+      }
+    }
+
+    function generateGenericSteps(projectName) {
+      return [
+        `Step 1: Identify key sensors and actuators needed for ${projectName}`,
+        `Step 2: Select appropriate Arduino/ESP32 microcontroller based on complexity`,
+        `Step 3: Connect all sensors to microcontroller analog and digital pins`,
+        `Step 4: Setup relay modules and power distribution circuits`,
+        `Step 5: Program microcontroller with sensor reading and control logic`,
+        `Step 6: Implement WiFi/Bluetooth connectivity for remote monitoring`,
+        `Step 7: Configure automation rules and thresholds for ${projectName}`,
+        `Step 8: Test system thoroughly and calibrate sensor readings`,
+        `Step 9: Deploy to production environment with safety measures`,
+        `Step 10: Monitor performance and optimize based on real-world data`
+      ];
+    }
+
+    document.getElementById("projectSearchInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        searchProject();
+      }
+    });
+
+    // Loader helpers: show an animated percentage that progresses to ~95% while work is ongoing,
+    // then jumps to 100% when stopped. This gives a realistic progress feel.
+    const _loaderState = {};
+
+    function startLoading(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = 'block';
+      el.classList.add('active');
+
+      if (!el.querySelector('.loading-wrap')) {
+        el.insertAdjacentHTML('beforeend', '<div class="loading-wrap"><div class="loading-bar"><div class="loading-fill"></div></div><div class="loading-percentage">0%</div></div>');
+      }
+
+      clearInterval(_loaderState[id]?.timer);
+      let percent = _loaderState[id]?.percent || 0;
+
+      _loaderState[id] = {
+        percent,
+        timer: setInterval(() => {
+          if (percent < 85) percent += Math.ceil(Math.random() * 6);
+          else if (percent < 95) percent += Math.ceil(Math.random() * 2);
+          if (percent > 95) percent = 95;
+
+          const fill = el.querySelector('.loading-fill');
+          const pct = el.querySelector('.loading-percentage');
+          if (fill) fill.style.width = percent + '%';
+          if (pct) pct.textContent = percent + '%';
+
+          if (percent >= 95) {
+            clearInterval(_loaderState[id].timer);
+            _loaderState[id].percent = percent;
+          }
+        }, 300)
+      };
+    }
+
+    function stopLoading(id, success = true) {
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      clearInterval(_loaderState[id]?.timer);
+      const fill = el.querySelector('.loading-fill');
+      const pct = el.querySelector('.loading-percentage');
+
+      if (fill) fill.style.width = '100%';
+      if (pct) pct.textContent = success ? '100%' : 'Failed';
+
+      setTimeout(() => {
+        el.classList.remove('active');
+        if (success) el.style.display = 'none';
+        el.classList.remove('compact');
+        // reset visual state for next time
+        if (fill) fill.style.width = '0%';
+        if (pct) pct.textContent = '0%';
+        delete _loaderState[id];
+      }, 700);
+    }
+
+    updateRecommendations("");
+  </script>
+
+</body>
+
+</html>

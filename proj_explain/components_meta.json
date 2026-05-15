@@ -1,0 +1,176 @@
+{
+  "arduino uno": {
+    "description": "Arduino UNO is the most popular microcontroller for IoT beginners.",
+    "usage": "IoT projects and robotics.",
+    "working": "Executes user code and controls external devices.",
+    "example": "Arduino Uno in IoT project"
+  },
+  "esp32": {
+    "description": "ESP32 is a powerful microcontroller with WiFi and Bluetooth.",
+    "usage": "IoT systems with wireless connectivity.",
+    "working": "Processes data and communicates wirelessly.",
+    "example": "Esp32 in IoT project"
+  },
+  "raspberry pi pico": {
+    "description": "RPi Pico is a low-cost microcontroller for embedded systems.",
+    "usage": "Compact IoT and embedded projects.",
+    "working": "Runs MicroPython and controls peripherals.",
+    "example": "Raspberry Pi Pico in IoT project"
+  },
+  "temperature sensor": {
+    "description": "Measures ambient temperature accurately.",
+    "usage": "Climate monitoring and HVAC systems.",
+    "working": "Converts temperature to electrical signal.",
+    "example": "Temperature Sensor in IoT project"
+  },
+  "humidity sensor": {
+    "description": "Detects moisture levels in air.",
+    "usage": "Weather monitoring and greenhouse control.",
+    "working": "Provides humidity percentage reading.",
+    "example": "Humidity Sensor in IoT project"
+  },
+  "pir sensor": {
+    "description": "Detects infrared heat from moving objects.",
+    "usage": "Security alarms and motion-activated lights.",
+    "working": "Triggers on movement detection.",
+    "example": "Pir Sensor in IoT project"
+  },
+  "ultrasonic sensor": {
+    "description": "Measures distance using sound waves.",
+    "usage": "Obstacle detection and parking systems.",
+    "working": "Calculates distance from echo time.",
+    "example": "Ultrasonic Sensor in IoT project"
+  },
+  "soil moisture sensor": {
+    "description": "Measures water content in soil.",
+    "usage": "Agricultural automation and plant care.",
+    "working": "Detects soil dryness for irrigation.",
+    "example": "Soil Moisture Sensor in IoT project"
+  },
+  "ir sensor": {
+    "description": "Detects infrared light and objects.",
+    "usage": "Line following and obstacle avoidance.",
+    "working": "Recognizes surfaces and movement.",
+    "example": "Ir Sensor in IoT project"
+  },
+  "gas sensor": {
+    "description": "Detects harmful gases in air.",
+    "usage": "Safety alarms and air quality monitoring.",
+    "working": "Measures gas concentration levels.",
+    "example": "Gas Sensor in IoT project"
+  },
+  "led": {
+    "description": "Light emitting diode for visual indication.",
+    "usage": "Status indicators and lighting projects.",
+    "working": "Emits light when current flows.",
+    "example": "Led in IoT project"
+  },
+  "buzzer": {
+    "description": "Audio alarm device for alerts.",
+    "usage": "Alarm systems and notification.",
+    "working": "Produces sound alerts and alarms.",
+    "example": "Buzzer in IoT project"
+  },
+  "servo motor": {
+    "description": "Provides precise angular control.",
+    "usage": "Robotic arms, door locks, and automation.",
+    "working": "Rotates to specific angles on demand.",
+    "example": "Servo Motor in IoT project"
+  },
+  "dc motor": {
+    "description": "Provides continuous rotation.",
+    "usage": "Wheels, propellers, and mechanical movement.",
+    "working": "Converts electrical energy to rotation.",
+    "example": "Dc Motor in IoT project"
+  },
+  "relay module": {
+    "description": "Electronic switch for high power circuits.",
+    "usage": "Controlling pumps, fans, and lights.",
+    "working": "Switches circuits on/off remotely.",
+    "example": "Relay Module in IoT project"
+  },
+  "wifi module": {
+    "description": "Enables wireless internet connectivity.",
+    "usage": "IoT applications and cloud integration.",
+    "working": "Transmits data over WiFi networks.",
+    "example": "Wifi Module in IoT project"
+  },
+  "bluetooth module": {
+    "description": "Enables wireless mobile device connection.",
+    "usage": "Mobile app control and communication.",
+    "working": "Connects to phones and tablets.",
+    "example": "Bluetooth Module in IoT project"
+  },
+  "gsm module": {
+    "description": "Enables cellular communication.",
+    "usage": "Remote monitoring and alerts via SMS.",
+    "working": "Sends and receives text messages.",
+    "example": "Gsm Module in IoT project"
+  },
+  "gps module": {
+    "description": "Provides location coordinates.",
+    "usage": "Vehicle tracking and navigation.",
+    "working": "Determines latitude and longitude.",
+    "example": "Gps Module in IoT project"
+  },
+  "lcd display": {
+    "description": "Displays text and simple graphics.",
+    "usage": "Information display and user interface.",
+    "working": "Shows data on liquid crystal screen.",
+    "example": "Lcd Display in IoT project"
+  },
+  "oled display": {
+    "description": "High contrast organic LED display.",
+    "usage": "Advanced visualization and graphics.",
+    "working": "Displays images with high brightness.",
+    "example": "Oled Display in IoT project"
+  },
+  "7-segment display": {
+    "description": "Shows numeric values.",
+    "usage": "Counter and sensor readout display.",
+    "working": "Displays single digit numbers.",
+    "example": "7-Segment Display in IoT project"
+  },
+  "sd card module": {
+    "description": "Stores large amounts of data.",
+    "usage": "Data logging and multimedia storage.",
+    "working": "Reads and writes to SD cards.",
+    "example": "Sd Card Module in IoT project"
+  },
+  "camera module": {
+    "description": "Captures images and video.",
+    "usage": "Security and surveillance systems.",
+    "working": "Records visual information.",
+    "example": "Camera Module in IoT project"
+  },
+  "barcode scanner": {
+    "description": "Reads product barcodes.",
+    "usage": "Inventory and retail systems.",
+    "working": "Decodes barcode information.",
+    "example": "Barcode Scanner in IoT project"
+  },
+  "breadboard": {
+    "description": "Prototyping board for circuit building.",
+    "usage": "Circuit testing and rapid development.",
+    "working": "Allows solderless connections.",
+    "example": "Breadboard in IoT project"
+  },
+  "jumper wire": {
+    "description": "Connects components on breadboard.",
+    "usage": "Signal and power distribution.",
+    "working": "Transfers electrical signals.",
+    "example": "Jumper Wire in IoT project"
+  },
+  "resistor": {
+    "description": "Limits electrical current flow.",
+    "usage": "Current limiting and voltage division.",
+    "working": "Reduces voltage and current.",
+    "example": "Resistor in IoT project"
+  },
+  "capacitor": {
+    "description": "Stores electrical charge.",
+    "usage": "Power smoothing and filtering.",
+    "working": "Stabilizes power supply voltage.",
+    "example": "Capacitor in IoT project"
+  }
+}

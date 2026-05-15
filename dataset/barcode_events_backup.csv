@@ -1,0 +1,10 @@
+event_time,event_type,barcode,sku,item_name,category,price,center_num,quantity,notes
+"2026-04-19T15:10:33.633Z","GENERATED","8901234500012","SKU-DEMO-001","Demo Scanner Item","Supplies","99.5","","","Barcode catalog item created"
+"2026-04-19T15:10:43.862Z","SCANNED","8901234500012","SKU-DEMO-001","Demo Scanner Item","Supplies","99.5","1","1","Scanned and added to inventory entry"
+"2026-04-19T15:12:13.437Z","GENERATED","1776611533420719","","ardiuno","Electronics","230","","","Barcode catalog item created"
+"2026-04-19T15:21:42.350Z","SCANNED","1776611533420719","","ardiuno","Electronics","230","1","1","Scanned and added to inventory entry"
+"2026-04-19T15:22:43.218Z","GENERATED","4","","arduino","Electronics","222","","","Barcode catalog item created"
+"2026-04-19T15:34:04.445Z","SAVED","1234567890123","SKU-FINAL-001","Final Submit Item","Other","45.25","","","Barcode item saved to catalog and dataset"
+"2026-04-19T15:36:50.695Z","SAVED","1776612969359599726","","jumper wire","Electronics","2","","","Barcode item saved to catalog and dataset"
+"2026-04-19T15:45:14.716Z","SAVED","1776613501121877933","","jumper wire","Electronics","5","","","Barcode item saved to catalog and dataset"
+"2026-04-19T15:50:32.545Z","SAVED","1776613826772392982","","jumper wires","Electronics","5","","","Barcode item saved to catalog and dataset"

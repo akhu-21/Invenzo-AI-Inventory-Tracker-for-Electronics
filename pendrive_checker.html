@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="SanDisk Pendrive Checker">
+	<title>SanDisk Pendrive Checker – Invenzo</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" href="style.css">
+	<style>
+		.checker-wrap {
+			padding: 32px 40px 40px;
+			max-width: 1100px;
+			margin: 0 auto;
+		}
+
+		.checker-shell {
+			max-width: 760px;
+			margin: 0 auto;
+		}
+
+		.checker-card {
+			background: rgba(30, 41, 59, 0.5);
+			backdrop-filter: blur(10px);
+			border: 1px solid rgba(255, 255, 255, 0.05);
+			border-radius: 16px;
+			padding: 30px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+		}
+
+		.checker-title {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin: 0 0 12px;
+			font-family: 'Playfair Display', serif;
+			font-size: clamp(28px, 4vw, 36px);
+			color: #fff;
+			letter-spacing: -0.02em;
+		}
+
+		.checker-title i {
+			color: #a5b4fc;
+		}
+
+		.checker-icon {
+			width: 34px;
+			height: 34px;
+			object-fit: contain;
+			flex: 0 0 auto;
+			filter: drop-shadow(0 0 8px rgba(165, 180, 252, 0.35));
+		}
+
+		.nav-icon {
+			width: 14px;
+			height: 14px;
+			object-fit: contain;
+			vertical-align: middle;
+			filter: drop-shadow(0 0 5px rgba(165, 180, 252, 0.25));
+		}
+
+		.checker-copy {
+			margin: 0 0 26px;
+			color: #cbd5e1;
+			line-height: 1.6;
+			font-size: 15px;
+		}
+
+		.checker-actions {
+			display: flex;
+			gap: 12px;
+			flex-wrap: wrap;
+		}
+
+		.checker-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			border-radius: 999px;
+			padding: 12px 18px;
+			font-weight: 600;
+			cursor: pointer;
+			text-decoration: none;
+			transition: all 0.2s ease;
+		}
+
+		.checker-btn.primary {
+			background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+			color: #fff;
+			border: 1px solid rgba(255, 255, 255, 0.14);
+			box-shadow: 0 10px 22px rgba(99, 102, 241, 0.28);
+		}
+
+		.checker-btn.primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 14px 28px rgba(99, 102, 241, 0.32);
+			background: linear-gradient(135deg, #7c82f8 0%, #a186f9 100%);
+		}
+
+		.checker-note {
+			margin-top: 16px;
+			padding-top: 16px;
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+			color: #94a3b8;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+
+		.checker-note i {
+			color: #a5b4fc;
+			margin-right: 6px;
+		}
+
+		@media (max-width: 640px) {
+			.checker-wrap {
+				padding: 20px 16px 28px;
+			}
+
+			.checker-card {
+				padding: 22px 18px;
+			}
+
+			.checker-actions {
+				flex-direction: column;
+			}
+
+			.checker-btn {
+				width: 100%;
+				justify-content: center;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="navbar">
+		<div class="brand-block">
+			<img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+			<div>
+				<h2>SanDisk Pendrive Checker</h2>
+				<span style="font-size:11px; color:#64748b; letter-spacing:0.06em; text-transform:uppercase;">Invenzo — Official Verification</span>
+			</div>
+		</div>
+		<div style="display:flex; align-items:center; gap:8px;">
+			<button class="btn-navbar" onclick="goBack()"><img src="https://cdn-icons-png.flaticon.com/512/6993/6993606.png" alt="USB drive icon" class="nav-icon" style="margin-right:6px;">Back</button>
+			<button class="btn-logout" onclick="logout()"><img src="https://cdn-icons-png.flaticon.com/512/6993/6993606.png" alt="USB drive icon" class="nav-icon" style="margin-right:6px;">Logout</button>
+		</div>
+	</div>
+
+	<div class="checker-wrap">
+		<div class="checker-shell">
+			<div class="checker-card section">
+				<h1 class="checker-title"><img src="https://cdn-icons-png.flaticon.com/512/6993/6993606.png" alt="USB drive icon" class="checker-icon">SanDisk Originality Checker</h1>
+				<p class="checker-copy">Open SanDisk’s official warranty and product verification page directly from here.</p>
+				<div class="checker-actions">
+					<a class="checker-btn primary" href="https://support-en.sandisk.com/app/warrantystatusweb" target="_blank" rel="noopener noreferrer">
+						<i class="fas fa-shield-halved"></i>
+						Open Official SanDisk Website
+					</a>
+				</div>
+				<div class="checker-note">
+					<i class="fas fa-circle-info"></i>
+					This page keeps your session intact. Use Back to return to your dashboard.
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function requireSession() {
+			const role = localStorage.getItem('userRole');
+			if (!role || (role !== 'center' && role !== 'student')) {
+				window.location = 'index.html';
+			}
+		}
+
+		function goBack() {
+			const role = localStorage.getItem('userRole');
+			if (role === 'center') {
+				window.location = 'centerdashboard.html';
+			} else if (role === 'student') {
+				window.location = 'studentdashboard.html';
+			} else {
+				window.location = 'index.html';
+			}
+		}
+
+		function logout() {
+			localStorage.removeItem('userRole');
+			localStorage.removeItem('username');
+			localStorage.removeItem('centerID');
+			localStorage.removeItem('centerName');
+			window.location = 'index.html';
+		}
+
+		requireSession();
+	</script>
+</body>
+</html>

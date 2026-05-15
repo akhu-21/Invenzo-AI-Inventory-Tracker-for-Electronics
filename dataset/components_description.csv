@@ -1,0 +1,16 @@
+component,description,usage,working,pin_configuration,power_requirements,common_uses_projects
+arduino uno,Microcontroller board used to control devices,Used in IoT projects,Executes code to control components,"Digital I/O, Analog In, 5V, GND, VIN",5V USB / 7-12V VIN,"Learning, automation, sensors, robotics"
+arduino nano,Small version of Arduino,Used in compact projects,Works like UNO with fewer pins,"Digital I/O, Analog In, 5V, GND, VIN",5V USB / 7-12V VIN,Compact embedded projects
+arduino mega,Advanced Arduino with more pins,Used in complex systems,Handles more inputs and outputs,"54 Digital, 16 Analog, 5V, GND, VIN",5V USB / 7-12V VIN,"Large projects, many sensors"
+esp32,WiFi and Bluetooth microcontroller,Used in wireless IoT,Processes data and connects to internet,"GPIO, 3V3, GND, EN, VIN",3.3V logic / 5V USB,"IoT, WiFi, Bluetooth automation"
+motor driver l298,Controls motors,Used in robotics,Controls motor speed and direction,"IN1-IN4, ENA, ENB, 12V, 5V, GND, OUT1-OUT4","5V logic, 5-35V motor supply",DC motor and robot control
+bo motor,DC motor for movement,Used in robots,Converts electrical energy to motion,Varies,5V typical,
+bluetooth module,Wireless communication module,Used to connect phone,Transfers data via Bluetooth,Varies,5V typical,
+led,Light emitting diode,Used for indication,Glows when current flows,Varies,5V typical,
+breadboard,Used for circuit prototyping,Used in testing circuits,Connects components without soldering,Varies,5V typical,
+jumper wire,Connecting wires,Used to connect components,Transfers signals,"VCC, GND, OUT",3.3V-5V,"Obstacle detection, line follower"
+pir sensor,Detects motion,Used in security systems,Detects infrared radiation from movement,"VCC, GND, OUT",3.3V-5V,"Obstacle detection, line follower"
+soil moisture sensor,Measures soil moisture,Used in irrigation,Detects water level in soil,"VCC,GND,AO,DO",3.3V-5V,Smart irrigation
+ultrasonic sensor,Measures distance,Used in parking systems,Uses sound waves to detect distance,"VCC, TRIG, ECHO, GND",5V,Distance measurement
+ir sensor,Measure to detect objects,Used to avoid objects,IR LED emits light ? Object detected ? Reflection received ? Output changes,"VCC, GND, OUT",3.3V-5V,"Obstacle detection, line follower"
+relay module,A relay module is an electrically operated switch used to control high-power devices with low-power microcontroller signals.,Used for Convert Electricity,Module used to control high-voltage or high-current devices,"VCC, GND, IN, COM, NO, NC",5V module,Switch AC/DC loads

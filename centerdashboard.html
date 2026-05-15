@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Center Dashboard – Invenzo">
+  <title>Center Dashboard</title>
+  <link rel="icon" type="image/png" href="SKILLLAB.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="brand-block">
+    <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+    <div>
+      <h2 id="centerTitle">Center Dashboard</h2>
+      <span style="font-size:11px; color:#64748b; letter-spacing:0.06em; text-transform:uppercase;">Invenzo — Center Inventory</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span id="centerSessionInfo" style="display:flex; align-items:center; gap:6px; font-size:13px; color:#94a3b8; margin-right:6px;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;display:inline-block;"></span>
+      <span id="centerInfo"></span>
+    </span>
+    <button class="btn-navbar" id="studentRequestsBtn" onclick="openStudentRequests()"><i class="fas fa-user-graduate" style="margin-right:6px;"></i>Requests</button>
+    <button class="btn-navbar" onclick="resetCenterInventory()"><i class="fas fa-rotate-left" style="margin-right:6px;"></i>Reset</button>
+    <button class="btn-navbar" onclick="window.location='onlinechecker.html'"><i class="fas fa-shield-halved" style="margin-right:6px;"></i>Online Checker</button>
+    <button class="btn-navbar" onclick="window.location='library-management.html'"><i class="fas fa-book" style="margin-right:6px;"></i>Library</button>
+    <button class="btn-logout" onclick="logout()"><i class="fas fa-right-from-bracket" style="margin-right:6px;"></i>Logout</button>
+  </div>
+</div>
+
+<div class="center-container">
+
+  <!-- Add Item Section -->
+  <div class="section">
+    <h3>Add Inventory Item</h3>
+    
+    <div class="tab-buttons" style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+      <button class="btn-primary tab-link active" onclick="openTab(event, 'manualEntry')">Manual Entry</button>
+      <button class="btn-secondary tab-link" onclick="openTab(event, 'barcodeScan')">Barcode Scan</button>
+      <button class="btn-secondary tab-link" onclick="openTab(event, 'csvUpload')">CSV Upload</button>
+    </div>
+
+    <!-- Manual Entry Tab -->
+    <div id="manualEntry" class="tab-content" style="display:block;">
+      <div class="form-group">
+        <input type="hidden" id="editingItemID">
+        <input type="text" id="itemSku" placeholder="SKU / Barcode" class="form-input" onchange="checkExistingSku()">
+        <input type="text" id="itemName" placeholder="Item Name" class="form-input">
+        <input type="number" id="itemQuantity" placeholder="Quantity" class="form-input" min="1">
+        <input type="number" id="itemPrice" placeholder="Price per Unit" class="form-input" min="0" step="0.01">
+        <select id="itemCategory" class="form-input">
+          <option value="">Select Category</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Supplies">Supplies</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="btn-primary" id="submitBtn" onclick="submitItem()">Add Item</button>
+        <button class="btn-secondary" id="cancelBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Barcode Scan Tab -->
+    <div id="barcodeScan" class="tab-content" style="display:none;">
+      <div style="margin-bottom: 12px;">
+        <a href="barcode-generator.html" class="btn-secondary" style="text-decoration:none; display:inline-block;">Open Barcode Generator</a>
+      </div>
+      <div class="scanner-btn-group">
+        <button class="btn-primary" onclick="startScanner()">📷 Start Scanner</button>
+        <button class="btn-secondary" id="stopScanBtn" onclick="stopScanner()" style="display:none;">Stop Scanner</button>
+      </div>
+      <div id="scanner-container" style="display:none; margin-top:15px; background:#000; border-radius:12px; overflow:hidden;">
+        <div id="reader"></div>
+      </div>
+      <p style="margin-top:10px; color:#cbd5e1; font-size:14px;">Point your camera at a barcode or QR code. The item will automatically be populated in Manual Entry if a match is found!</p>
+    </div>
+
+    <!-- CSV Upload Tab -->
+    <div id="csvUpload" class="tab-content" style="display:none;">
+      <div class="form-group" style="grid-template-columns: 1fr auto;">
+        <input type="file" id="csvFileInput" accept=".csv" class="form-input" style="padding:9px; background: rgba(15,23,42,0.8);">
+        <button class="btn-primary" onclick="handleCSVUpload()">Upload & Process</button>
+      </div>
+      <p style="margin-top:10px; color:#cbd5e1; font-size:14px;"><strong>Note:</strong> Expected CSV format is: <code>SKU, Name, Quantity, Price, Category</code>.</p>
+    </div>
+
+  </div>
+
+  <!-- Summary Card -->
+  <div class="section">
+    <h3>Inventory Summary</h3>
+    <div class="summary-cards">
+      <div class="summary-card">
+        <h4>Total Items</h4>
+        <p id="totalItems" class="big-number">0</p>
+      </div>
+      <div class="summary-card">
+        <h4>Total Quantity</h4>
+        <p id="totalQuantity" class="big-number">0</p>
+      </div>
+      <div class="summary-card">
+        <h4>Inventory Value</h4>
+        <p id="totalValue" class="big-number">₹0.00</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="section">
+    <h3>Inventory Items</h3>
+    <table class="inventory-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Item Name</th>
+          <th>Category</th>
+          <th>Quantity</th>
+          <th>Price per Unit</th>
+          <th>Total Value</th>
+          <th>Date Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTable">
+      </tbody>
+    </table>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+      <button id="centerInventoryShowMoreBtn" class="btn-secondary" onclick="showMoreCenterInventory()" style="display:none;">Show More</button>
+      <button id="centerInventoryShowLessBtn" class="btn-secondary" onclick="showLessCenterInventory()" style="display:none;">Show Less</button>
+      <span id="centerInventoryRowsInfo" style="color:#cbd5e1; font-size:13px;"></span>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="section">
+    <h3>📊 Inventory Analytics</h3>
+    <div class="charts-grid">
+      <div class="chart-container">
+        <h4>Items by Category</h4>
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h4>Item Quantity Distribution</h4>
+        <canvas id="quantityChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid">
+      <div class="chart-container">
+        <h4>Inventory Value by Category (₹)</h4>
+        <canvas id="valueChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h4>Price per Unit Analysis</h4>
+        <canvas id="priceChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Student Requests Modal -->
+<div id="studentRequestsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; padding: 20px;">
+  <div style="background: white; border-radius: 12px; max-width: 700px; margin: 40px auto; max-height: 80vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white;">
+      <h2 style="margin: 0; color: #111827; font-size: 20px;">Student Registration Requests</h2>
+      <button onclick="closeStudentRequests()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+    </div>
+    
+    <div id="studentRequestsList" style="padding: 24px;">
+      <!-- Requests will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Center Profile Modal -->
+<div id="profileModalBackdrop" class="profile-modal-backdrop" onclick="closeCenterProfile(event)">
+  <div class="profile-modal" onclick="event.stopPropagation()">
+    <h3>Center Profile</h3>
+    <div class="profile-field">
+      <label for="profileCenterName">Center Name</label>
+      <input id="profileCenterName" type="text" readonly>
+    </div>
+    <div class="profile-field">
+      <label for="profileCenterEmail">Email</label>
+      <input id="profileCenterEmail" type="email" placeholder="Enter email">
+    </div>
+    <div class="profile-field">
+      <label for="profileCenterAddress">Address</label>
+      <input id="profileCenterAddress" type="text" placeholder="Enter address">
+    </div>
+    <div class="profile-field">
+      <label for="profileCenterCurrentPassword">Current Password</label>
+      <input id="profileCenterCurrentPassword" type="password" placeholder="Current password">
+    </div>
+    <div class="profile-field">
+      <label for="profileCenterNewPassword">New Password</label>
+      <input id="profileCenterNewPassword" type="password" placeholder="New password">
+    </div>
+    <div class="profile-field">
+      <label for="profileCenterConfirmPassword">Confirm New Password</label>
+      <input id="profileCenterConfirmPassword" type="password" placeholder="Confirm new password">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveCenterProfile()">Save</button>
+      <button class="profile-modal-close" onclick="closeCenterProfile()">Close</button>
+      <span id="profileStatus" class="profile-status"></span>
+    </div>
+  </div>
+</div>
+
+<script src="script.js?v=hubballi-fix-2"></script>
+
+<script>
+
+// Check if user is logged in as center user
+let role = checkSession();
+if(role !== "center"){
+  window.location = "index.html";
+}
+
+// Display current user info
+let centerNum = parseInt(localStorage.getItem("centerID"));
+let centerName = localStorage.getItem("centerName");
+let username = localStorage.getItem("username");
+
+document.getElementById("centerTitle").textContent = centerName + " - Inventory";
+document.getElementById("centerInfo").textContent = username + " - " + centerName;
+
+const fullRepairFlagKey = "inventory_full_repair_from_csv_v1_done";
+
+async function runFullInventoryRepairFromCsv() {
+  if (localStorage.getItem(fullRepairFlagKey) === "done") {
+    return;
+  }
+
+  try {
+    const csvPath = "Copy%20of%20Copy%20of%20Comedkares%20Insurance%20May%202025_cleaned.csv";
+    const response = await fetch(csvPath, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error("CSV file not found for full repair");
+    }
+
+    const csvText = await response.text();
+
+    Papa.parse(csvText, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: function(h) {
+        return h.toLowerCase().trim().replace(/[^a-z0-9]/ig, '');
+      },
+      complete: function(results) {
+        const rows = Array.isArray(results.data) ? results.data : [];
+        if (rows.length === 0) {
+          alert("CSV repair skipped: no rows found.");
+          return;
+        }
+
+        const backupKey = "centerInventories_backup_before_full_repair_v1";
+        localStorage.setItem(backupKey, localStorage.getItem("centerInventories") || "{}");
+
+        const aggregate = new Map();
+        const touchedCenters = new Set();
+        let skipped = 0;
+
+        rows.forEach((row) => {
+          const centerFromCsv = row['center'] || row['centre'] || row['column35'] || row['column36'];
+          const mappedCenter = getCenterNumberByName(centerFromCsv);
+          if (!mappedCenter) {
+            skipped++;
+            return;
+          }
+
+          const itemName = (row['name'] || row['itemname'] || row['assetnamedescriptionwork'] || row['description'] || row['column6'] || "").toString().trim();
+          if (!itemName || itemName.toLowerCase().includes("asset name")) {
+            skipped++;
+            return;
+          }
+
+          const sku = (row['sku'] || row['barcode'] || row['invoiceno'] || row['column4'] || "-").toString().trim() || "-";
+          const category = (row['category'] || row['classification'] || row['column2'] || "Other").toString().trim() || "Other";
+
+          const qRaw = row['finalqtyavailableasonjuly2025forinsurance'] || row['finalqtyavailableasonjuly2024forinsurance'] || row['quantity'] || row['qty'] || row['billqty'] || row['column27'] || row['column18'] || row['column7'];
+          const qtyParsed = parseFloat(String(qRaw || "").replace(/,/g, ""));
+          const quantity = Number.isFinite(qtyParsed) ? Math.floor(qtyParsed) : 0;
+          if (quantity <= 0) {
+            skipped++;
+            return;
+          }
+
+          const pRaw = row['price'] || row['priceperunit'] || row['priceperquantity'] || row['unitprice'] || row['column8'];
+          const priceParsed = parseFloat(String(pRaw || "").replace(/,/g, ""));
+          const price = Number.isFinite(priceParsed) && priceParsed >= 0 ? priceParsed : 0;
+
+          const dateAdded = (row['invoicedate'] || row['column5'] || new Date().toLocaleDateString()).toString().trim();
+
+          const key = `${mappedCenter}||${sku}||${itemName}||${category}`;
+          if (!aggregate.has(key)) {
+            aggregate.set(key, {
+              centerNum: mappedCenter,
+              sku,
+              name: itemName,
+              quantity,
+              price,
+              category,
+              dateAdded
+            });
+          } else {
+            const existing = aggregate.get(key);
+            existing.quantity += quantity;
+            if (price > 0) {
+              existing.price = price;
+            }
+          }
+
+          touchedCenters.add(mappedCenter);
+        });
+
+        const rebuiltInventories = {};
+        for (let c = 1; c <= 9; c++) {
+          rebuiltInventories[String(c)] = [];
+        }
+
+        const perCenterCounters = {};
+        for (let c = 1; c <= 9; c++) {
+          perCenterCounters[String(c)] = 0;
+        }
+
+        aggregate.forEach((item) => {
+          const centerKey = String(item.centerNum);
+          perCenterCounters[centerKey] += 1;
+          const id = perCenterCounters[centerKey];
+
+          const inventoryItem = {
+            id,
+            sku: item.sku,
+            barcode: buildBarcode(item.centerNum, { sku: item.sku, name: item.name, id }, id),
+            name: item.name,
+            quantity: item.quantity,
+            price: item.price,
+            category: item.category,
+            dateAdded: item.dateAdded
+          };
+
+          rebuiltInventories[centerKey].push(inventoryItem);
+        });
+
+        saveCenterInventories(rebuiltInventories);
+        localStorage.setItem(fullRepairFlagKey, "done");
+
+        refreshCenterDashboard();
+
+        const touchedList = Array.from(touchedCenters).sort((a, b) => a - b).map(c => `${c}:${getCenterName(c)}`).join(', ');
+        alert(`Full inventory repair completed.\n\nImported items: ${aggregate.size}\nSkipped rows: ${skipped}\nCenters rebuilt: ${touchedList || 'none'}`);
+      },
+      error: function(err) {
+        console.error("Full repair CSV parse failed:", err);
+      }
+    });
+  } catch (err) {
+    console.error("Full inventory repair failed:", err);
+  }
+}
+
+function refreshCenterDashboard() {
+  loadInventory();
+  updateSummary();
+  renderCharts();
+}
+
+let lastInventorySnapshot = JSON.stringify(getInventoryForCenter(centerNum));
+
+function pollCenterInventoryChanges() {
+  try {
+    const currentSnapshot = JSON.stringify(getInventoryForCenter(centerNum));
+    if (currentSnapshot !== lastInventorySnapshot) {
+      lastInventorySnapshot = currentSnapshot;
+      refreshCenterDashboard();
+    }
+  } catch (err) {
+    console.error('Inventory poll failed:', err);
+  }
+}
+
+const inventorySyncKey = 'inventoryRefreshToken';
+const inventorySyncChannel = 'BroadcastChannel' in window ? new BroadcastChannel('inventory-sync') : null;
+
+if (inventorySyncChannel) {
+  inventorySyncChannel.onmessage = function(event) {
+    if (event.data && event.data.type === 'inventory-refresh') {
+      refreshCenterDashboard();
+    }
+  };
+}
+
+window.addEventListener('storage', function(event) {
+  if (event.key === 'centerInventories' || event.key === inventorySyncKey) {
+    refreshCenterDashboard();
+  }
+});
+
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) {
+    refreshCenterDashboard();
+  }
+});
+
+setInterval(pollCenterInventoryChanges, 1000);
+
+const CENTER_ROWS_INITIAL = 5;
+const CENTER_ROWS_STEP = 10;
+let centerInventoryVisibleCount = CENTER_ROWS_INITIAL;
+
+function renderCenterInventoryTable(items) {
+  let table = "";
+  const totalRows = items.length;
+
+  if (centerInventoryVisibleCount < CENTER_ROWS_INITIAL) {
+    centerInventoryVisibleCount = CENTER_ROWS_INITIAL;
+  }
+  if (centerInventoryVisibleCount > totalRows) {
+    centerInventoryVisibleCount = totalRows;
+  }
+
+  const visibleRows = items.slice(0, centerInventoryVisibleCount);
+
+  if (totalRows === 0) {
+    table = "<tr><td colspan='8' style='text-align:center; padding: 20px;'>No items in inventory. Add one to get started!</td></tr>";
+  } else {
+    visibleRows.forEach(item => {
+      let totalValue = item.quantity * item.price;
+      table += `
+      <tr>
+        <td>${item.sku || '-'}</td>
+        <td>${item.name}</td>
+        <td>${item.category}</td>
+        <td>${item.quantity}</td>
+        <td>₹${item.price.toFixed(2)}</td>
+        <td>₹${totalValue.toFixed(2)}</td>
+        <td>${item.dateAdded}</td>
+        <td>
+          <button class="btn-edit" onclick="editItem(${item.id})">Edit</button>
+          <button class="btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+        </td>
+      </tr>
+      `;
+    });
+  }
+
+  document.getElementById("inventoryTable").innerHTML = table;
+
+  const showMoreBtn = document.getElementById("centerInventoryShowMoreBtn");
+  const showLessBtn = document.getElementById("centerInventoryShowLessBtn");
+  const rowsInfo = document.getElementById("centerInventoryRowsInfo");
+  const shown = totalRows === 0 ? 0 : visibleRows.length;
+
+  if (rowsInfo) {
+    rowsInfo.textContent = `Showing ${shown} of ${totalRows} items`;
+  }
+  if (showMoreBtn) {
+    showMoreBtn.style.display = shown < totalRows ? "inline-flex" : "none";
+  }
+  if (showLessBtn) {
+    showLessBtn.style.display = shown > CENTER_ROWS_INITIAL ? "inline-flex" : "none";
+  }
+}
+
+function showMoreCenterInventory() {
+  centerInventoryVisibleCount += CENTER_ROWS_STEP;
+  loadInventory();
+}
+
+function showLessCenterInventory() {
+  centerInventoryVisibleCount = CENTER_ROWS_INITIAL;
+  loadInventory();
+}
+
+function loadInventory(){
+  let items = getInventoryForCenter(centerNum);
+  renderCenterInventoryTable(items);
+}
+
+function submitItem(){
+  let editingItemID = document.getElementById("editingItemID").value;
+  let sku = document.getElementById("itemSku").value.trim();
+  let itemName = document.getElementById("itemName").value.trim();
+  let quantity = document.getElementById("itemQuantity").value;
+  let price = document.getElementById("itemPrice").value;
+  let category = document.getElementById("itemCategory").value;
+
+  if(itemName === "" || quantity === "" || price === "" || category === ""){
+    alert("All fields (except SKU) are required!");
+    return;
+  }
+
+  if(quantity < 1){
+    alert("Quantity must be at least 1!");
+    return;
+  }
+
+  if(price < 0){
+    alert("Price cannot be negative!");
+    return;
+  }
+
+  if(editingItemID !== ""){
+    // Update existing item
+    if(updateInventoryItem(centerNum, parseInt(editingItemID), sku, itemName, quantity, price, category)){
+      clearForm();
+      cancelEdit();
+      loadInventory();
+      updateSummary();
+      renderCharts();
+    }
+  } else {
+    // Add new item
+    if(addInventoryItem(centerNum, sku, itemName, quantity, price, category)){
+      clearForm();
+      loadInventory();
+      updateSummary();
+      renderCharts();
+    }
+  }
+}
+
+function editItem(id){
+  let items = getInventoryForCenter(centerNum);
+  let item = items.find(i => i.id === id);
+
+  if(item){
+    document.getElementById("editingItemID").value = item.id;
+    document.getElementById("itemSku").value = item.sku || "";
+    document.getElementById("itemName").value = item.name;
+    document.getElementById("itemQuantity").value = item.quantity;
+    document.getElementById("itemPrice").value = item.price;
+    document.getElementById("itemCategory").value = item.category;
+    document.getElementById("submitBtn").textContent = "Update Item";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+    document.getElementById("itemName").focus();
+  }
+}
+
+function deleteItem(id){
+  if(deleteInventoryItem(centerNum, id)){
+    loadInventory();
+    updateSummary();
+    renderCharts();
+  }
+}
+
+function cancelEdit(){
+  clearForm();
+  document.getElementById("editingItemID").value = "";
+  document.getElementById("submitBtn").textContent = "Add Item";
+  document.getElementById("cancelBtn").style.display = "none";
+}
+
+function clearForm(){
+  document.getElementById("itemSku").value = "";
+  document.getElementById("itemName").value = "";
+  document.getElementById("itemQuantity").value = "";
+  document.getElementById("itemPrice").value = "";
+  document.getElementById("itemCategory").value = "";
+}
+
+function resetCenterInventory(){
+  const userInput = prompt("Type confirm to reset inventory:");
+
+  if (userInput === null) {
+    return;
+  }
+
+  const trimmedInput = String(userInput).trim();
+  if (trimmedInput.toLowerCase() !== "confirm") {
+    alert("Reset cancelled: Please type 'confirm' to proceed.");
+    return;
+  }
+
+  if (resetInventoryForCenter(centerNum)) {
+    clearForm();
+    loadInventory();
+    updateSummary();
+    renderCharts();
+  }
+}
+
+// ==================== TAB FUNCTIONS ====================
+function openTab(evt, tabName) {
+  let i, tabcontent, tablinks;
+  
+  // Hide all tab contents
+  tabcontent = document.getElementsByClassName("tab-content");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+  
+  // Reset all tab buttons to btn-secondary
+  tablinks = document.getElementsByClassName("tab-link");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].className = tablinks[i].className.replace(" active", "");
+    if(tablinks[i].classList.contains("btn-primary")) {
+       tablinks[i].classList.replace("btn-primary", "btn-secondary");
+    }
+  }
+  
+  // Show the current tab, and add an "active" class to the button that opened the tab
+  document.getElementById(tabName).style.display = "block";
+  if(evt) {
+    evt.currentTarget.className += " active";
+    evt.currentTarget.classList.replace("btn-secondary", "btn-primary");
+  }
+  
+  // Turn off scanner if moving away from barcodeScan
+  if(tabName !== 'barcodeScan') {
+    stopScanner();
+  }
+}
+
+// ==================== CSV UPLOAD FUNCTIONS ====================
+function resolveTargetCenterForLoggedInCenter(mappedCenter, rawCenterValue) {
+  if (!mappedCenter) return null;
+
+  const normalized = String(rawCenterValue || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // CSV often uses "Mysore" for the Mysore Road center in this project context.
+  if (centerNum === 2 && mappedCenter === 5 && normalized.includes("mysore")) {
+    return 2;
+  }
+
+  return mappedCenter;
+}
+
+function getField(row, candidates) {
+  if (!row) return undefined;
+
+  for (const key of candidates) {
+    const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (Object.prototype.hasOwnProperty.call(row, normalizedKey)) {
+      return row[normalizedKey];
+    }
+  }
+
+  return undefined;
+}
+
+function handleCSVUpload() {
+  const fileInput = document.getElementById("csvFileInput");
+  if (!fileInput.files.length) {
+    alert("Please select a CSV file to upload.");
+    return;
+  }
+  
+  const file = fileInput.files[0];
+  Papa.parse(file, {
+    skipEmptyLines: true,
+    complete: function(results) {
+      let allRows = results.data || [];
+      let added = 0;
+      let updated = 0;
+      let errors = 0;
+      let skippedNonInventory = 0;
+      let skippedOtherCenters = 0;
+      let skippedUnknownCenter = 0;
+      const unknownCenterSamples = [];
+      const touchedCenters = new Set();
+      const centerImportStats = {};
+      for (let c = 1; c <= 9; c++) {
+        centerImportStats[c] = { added: 0, updated: 0 };
+      }
+
+      // Center dashboard uploads should replace the current center inventory.
+      if (role === "center") {
+        const inventories = getCenterInventories();
+        inventories[String(centerNum)] = [];
+        saveCenterInventories(inventories);
+      }
+      
+      if(allRows.length === 0) {
+         alert("CSV file is empty or could not be parsed.");
+         return;
+      }
+      
+      const headerRow = allRows[0].map((header) => String(header || '').trim());
+      const dataRows = allRows.slice(1);
+
+      function normalize(value) {
+        return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function findColumnIndex(candidates) {
+        for (let i = 0; i < headerRow.length; i++) {
+          const normalizedHeader = normalize(headerRow[i]);
+          for (const candidate of candidates) {
+            const normalizedCandidate = normalize(candidate);
+            if (normalizedHeader === normalizedCandidate || normalizedHeader.includes(normalizedCandidate)) {
+              return i;
+            }
+          }
+        }
+        return -1;
+      }
+
+      function getTrailingCenterValue(row) {
+        for (let i = row.length - 1; i >= 0; i--) {
+          const value = String(row[i] || '').trim();
+          if (value) {
+            return value;
+          }
+        }
+        return '';
+      }
+
+      const skuIndex = findColumnIndex(['sku', 'barcode', 'invoiceno', 'invoice no', 'column4', 'id']);
+      const nameIndex = findColumnIndex(['name', 'itemname', 'product', 'item', 'productname', 'description', 'title', 'asset name', 'assetnamedescriptionwork', 'column6']);
+      const quantityIndex = findColumnIndex([
+        'final qty available as on july 2025 for insurance',
+        'final qty available as on july 2024 for insurance',
+        'final qty available as on july 2025',
+        'final qty available as on july 2024',
+        'final qty available',
+        'quantity',
+        'qty',
+        'count',
+        'amount',
+        'billqty',
+        'bill qty',
+        'column27',
+        'column18',
+        'column7'
+      ]);
+      const priceIndex = findColumnIndex(['price', 'cost', 'priceperunit', 'unitprice', 'unit price', 'column8', 'total value']);
+      const categoryIndex = findColumnIndex(['category', 'type', 'group', 'department', 'classification', 'column2']);
+      // Try to detect an explicit center column in the CSV header. If present, use it strictly.
+      const centerIndex = findColumnIndex(['center','centre','centername','center name','centre name','site','location','branch']);
+
+      dataRows.forEach((row, index) => {
+        if (!row || row.length === 0) {
+          return;
+        }
+
+        // Determine center mapping based on explicit center column or default to current center.
+        let explicitCenter = "";
+        let mappedCenter = null;
+        let targetCenterNum = centerNum; // Default to logged-in center
+
+        if (centerIndex >= 0 && centerIndex < row.length) {
+          // CSV has an explicit center column — extract and map it strictly.
+          explicitCenter = String(row[centerIndex] || "").trim();
+          if (explicitCenter) {
+            mappedCenter = getCenterNumberByName(explicitCenter);
+            if (mappedCenter) {
+              mappedCenter = resolveTargetCenterForLoggedInCenter(mappedCenter, explicitCenter);
+              // Strictly enforce: only import rows for the logged-in center.
+              if (mappedCenter !== centerNum) {
+                skippedOtherCenters++;
+                return;
+              }
+              targetCenterNum = mappedCenter;
+            } else {
+              // Unknown center in CSV row.
+              skippedUnknownCenter++;
+              if (unknownCenterSamples.length < 10) {
+                unknownCenterSamples.push(explicitCenter);
+              }
+              return;
+            }
+          }
+        } else {
+          // No explicit center column — treat entire CSV as belonging to logged-in center.
+          targetCenterNum = centerNum;
+          explicitCenter = getCenterName(centerNum);
+        }
+
+        let sku = skuIndex >= 0 ? row[skuIndex] : "-";
+        sku = sku || "-";
+
+        let name = nameIndex >= 0 ? row[nameIndex] : "";
+
+        let qStr = quantityIndex >= 0 ? row[quantityIndex] : "";
+        let quantity = parseFloat(String(qStr || "").replace(/,/g, ""));
+        quantity = Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 1;
+
+        let pStr = priceIndex >= 0 ? row[priceIndex] : "";
+        let price = parseFloat(String(pStr || "").replace(/,/g, ""));
+        price = Number.isFinite(price) && price >= 0 ? price : 0;
+
+        let category = categoryIndex >= 0 ? row[categoryIndex] : 'Other';
+        category = category || 'Other';
+
+        if(!name || name.trim() === "" || name.toLowerCase().includes('asset name') || quantity <= 0 || price <= 0) {
+          skippedNonInventory++;
+          return;
+        }
+
+        const result = addInventoryItem(targetCenterNum, sku, name, quantity, price, category, true);
+        if(result) {
+          added++;
+          touchedCenters.add(targetCenterNum);
+          centerImportStats[targetCenterNum].added++;
+        } else {
+          errors++;
+        }
+      });
+      
+      if (errors > 0 && added === 0 && updated === 0) {
+        alert(`Failed to add items.\n\nThe system looked for a Product Name column but couldn't find one. \n\nColumns detected in your file: \n[ ${headerRow.join(", ")} ]\n\nPlease rename your 'Name' or 'Product' column to match.`);
+      } else {
+        const centerList = Array.from(touchedCenters).sort((a,b)=>a-b).map(c => `${c}:${getCenterName(c)}`).join(', ');
+        const unknownPreview = unknownCenterSamples.length ? `\nUnknown center samples: ${unknownCenterSamples.join(' | ')}` : "";
+        const perCenterLines = [];
+        for (let c = 1; c <= 9; c++) {
+          const stat = centerImportStats[c];
+          perCenterLines.push(`${c}:${getCenterName(c)} -> Added ${stat.added}, Updated ${stat.updated}`);
+        }
+        alert(`CSV Processing Complete!\n\nAdded: ${added}\nUpdated: ${updated}\nSkipped (non-inventory rows): ${skippedNonInventory}\nErrors (invalid/header rows): ${errors}\nSkipped (other centers): ${skippedOtherCenters}\nSkipped (unknown center): ${skippedUnknownCenter}\nCenters updated: ${centerList || 'none'}\n\nPer-center import report:\n${perCenterLines.join('\n')}${unknownPreview}`);
+      }
+      
+      fileInput.value = "";
+      loadInventory();
+      updateSummary();
+      renderCharts();
+    },
+    error: function(err) {
+      alert("Error parsing CSV: " + err.message);
+    }
+  });
+}
+
+// ==================== SCANNER FUNCTIONS ====================
+let html5QrcodeScanner = null;
+let scannerStarting = false;
+let scannerRunning = false;
+
+async function processScannedCode(decodedText) {
+  try {
+    const response = await fetch('/api/barcodes/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        barcode: decodedText,
+        center_num: centerNum,
+        quantity: 1
+      })
+    });
+
+    if (!response.ok) {
+      const errPayload = await response.json().catch(() => ({}));
+      const reason = errPayload.error || 'Scanned code is not in barcode dataset/catalog.';
+      alert(`Scan failed: ${reason}`);
+      return;
+    }
+
+    const payload = await response.json();
+    const scannedItem = payload.item;
+
+    document.getElementById("itemSku").value = scannedItem.sku || scannedItem.barcode || decodedText;
+    document.getElementById("itemName").value = scannedItem.item_name;
+    document.getElementById("itemPrice").value = scannedItem.price;
+    document.getElementById("itemCategory").value = scannedItem.category || 'Other';
+
+    const existing = getInventoryForCenter(centerNum).find(i => i.sku === (scannedItem.sku || scannedItem.barcode));
+    if (existing) {
+      updateInventoryItem(
+        centerNum,
+        existing.id,
+        scannedItem.sku || scannedItem.barcode,
+        existing.name,
+        existing.quantity + 1,
+        scannedItem.price,
+        scannedItem.category || existing.category
+      );
+    } else {
+      addInventoryItem(
+        centerNum,
+        scannedItem.sku || scannedItem.barcode,
+        scannedItem.item_name,
+        1,
+        scannedItem.price,
+        scannedItem.category || 'Other'
+      );
+    }
+
+    loadInventory();
+    updateSummary();
+    renderCharts();
+    openTab(null, 'manualEntry');
+
+    alert(`Scanned and added: ${scannedItem.item_name} (+1)`);
+  } catch (err) {
+    console.error('Scan process failed:', err);
+    alert('Scan processing failed. Please try again.');
+  }
+}
+
+async function startScannerWithFallback(preferredCameraId, scanConfig, onSuccess, onFailure) {
+  const cameraCandidates = [];
+
+  if (preferredCameraId) {
+    cameraCandidates.push(preferredCameraId);
+  }
+
+  // Browser/device support for facingMode varies, so attempt multiple strategies.
+  cameraCandidates.push({ facingMode: { exact: "environment" } });
+  cameraCandidates.push({ facingMode: "environment" });
+  cameraCandidates.push({ facingMode: "user" });
+
+  let lastError = null;
+
+  for (const candidate of cameraCandidates) {
+    try {
+      await html5QrcodeScanner.start(candidate, scanConfig, onSuccess, onFailure);
+      return;
+    } catch (err) {
+      lastError = err;
+      console.warn("Scanner start attempt failed for candidate:", candidate, err);
+    }
+  }
+
+  throw lastError || new Error("Unable to start camera scanner.");
+}
+
+function startScanner() {
+  if (scannerStarting || scannerRunning) {
+    return;
+  }
+
+  if (typeof Html5Qrcode === "undefined") {
+    alert("Scanner library failed to load. Please refresh the page and try again.");
+    return;
+  }
+
+  const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const isSecurePage = window.isSecureContext || isLocalhost;
+  if (!isSecurePage) {
+    alert("Camera access requires a secure page. Open this app on https:// or localhost.");
+    return;
+  }
+
+  document.getElementById("scanner-container").style.display = "block";
+  document.getElementById("stopScanBtn").style.display = "inline-block";
+  
+  if(!html5QrcodeScanner) {
+    html5QrcodeScanner = new Html5Qrcode("reader");
+  }
+
+  scannerStarting = true;
+  
+  Html5Qrcode.getCameras().then(devices => {
+    if (devices && devices.length) {
+      let cameraId = devices[0].id;
+      // prioritize back camera if possible
+      let backCam = devices.find(d => (d.label || "").toLowerCase().includes('back') || (d.label || "").toLowerCase().includes('environment'));
+      if(backCam) cameraId = backCam.id;
+
+      const formats = typeof Html5QrcodeSupportedFormats !== "undefined"
+        ? [
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.CODE_93,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.ITF,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ]
+        : undefined;
+
+      startScannerWithFallback(
+        cameraId,
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          formatsToSupport: formats
+        },
+        (decodedText, decodedResult) => {
+          processScannedCode(decodedText);
+          stopScanner();
+        },
+        (errorMessage) => {
+          // parse errors ignore
+        }
+      ).then(() => {
+        scannerRunning = true;
+      }).catch(err => {
+        scannerRunning = false;
+        console.error("Camera error:", err);
+        const errMsg = err && (err.message || err.name) ? ` (${err.message || err.name})` : "";
+        alert("Camera initialization failed. Please ensure camera permission is granted and no other app is using the camera." + errMsg);
+      }).finally(() => {
+        scannerStarting = false;
+      });
+    } else {
+      scannerStarting = false;
+      alert("No camera found on this device.");
+    }
+  }).catch(err => {
+    scannerStarting = false;
+    scannerRunning = false;
+    console.error("Error getting cameras", err);
+    alert("Could not access cameras. Check browser permissions and try again.");
+  });
+}
+
+function stopScanner() {
+  scannerStarting = false;
+
+  if (html5QrcodeScanner && scannerRunning) {
+    html5QrcodeScanner.stop().then((ignore) => {
+      scannerRunning = false;
+      document.getElementById("scanner-container").style.display = "none";
+      document.getElementById("stopScanBtn").style.display = "none";
+    }).catch((err) => {
+      scannerRunning = false;
+      console.error("Failed to stop scanner", err);
+      document.getElementById("scanner-container").style.display = "none";
+      document.getElementById("stopScanBtn").style.display = "none";
+    });
+  } else {
+    scannerRunning = false;
+    document.getElementById("scanner-container").style.display = "none";
+    document.getElementById("stopScanBtn").style.display = "none";
+  }
+}
+
+function checkExistingSku() {
+  let sku = document.getElementById("itemSku").value.trim();
+  if(!sku) return;
+  
+  // Try to find if we scanned something we already have
+  let items = getInventoryForCenter(centerNum);
+  let existing = items.find(i => i.sku === sku);
+  
+  if(existing) {
+    document.getElementById("itemName").value = existing.name;
+    document.getElementById("itemPrice").value = existing.price;
+    document.getElementById("itemCategory").value = existing.category;
+    // Highlight quantity to prompt user to add to it 
+    document.getElementById("itemQuantity").focus();
+  } else {
+    // Optional: search across master inventory (allData) for autofill
+    let allData = getAllCentersInventory(); // defined in script.js
+    let globalExisting = allData.find(i => i.sku === sku);
+    if(globalExisting) {
+       document.getElementById("itemName").value = globalExisting.name;
+       document.getElementById("itemPrice").value = globalExisting.price;
+       document.getElementById("itemCategory").value = globalExisting.category;
+       document.getElementById("itemQuantity").focus();
+    }
+  }
+}
+
+function updateSummary(){
+  let items = getInventoryForCenter(centerNum);
+  let totalItems = items.length;
+  let totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+  let totalValue = items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+
+  document.getElementById("totalItems").textContent = totalItems;
+  document.getElementById("totalQuantity").textContent = totalQuantity;
+  document.getElementById("totalValue").textContent = "₹" + totalValue.toFixed(2);
+}
+
+// ==================== CHART FUNCTIONS ====================
+
+let categoryChart, quantityChart, valueChart, priceChart;
+
+function renderCharts() {
+  let items = getInventoryForCenter(centerNum);
+  
+  if (items.length === 0) {
+    // Hide charts if no items
+    document.querySelectorAll('.chart-container').forEach(el => {
+      el.style.display = 'none';
+    });
+    return;
+  }
+  
+  // Show charts
+  document.querySelectorAll('.chart-container').forEach(el => {
+    el.style.display = 'block';
+  });
+
+  renderCategoryChart(items);
+  renderQuantityChart(items);
+  renderValueChart(items);
+  renderPriceChart(items);
+}
+
+function renderCategoryChart(items) {
+  const categoryCount = {};
+  items.forEach(item => {
+    categoryCount[item.category] = (categoryCount[item.category] || 0) + 1;
+  });
+
+  const ctx = document.getElementById('categoryChart').getContext('2d');
+  
+  if (categoryChart) {
+    categoryChart.data.labels = Object.keys(categoryCount);
+    categoryChart.data.datasets[0].data = Object.values(categoryCount);
+    categoryChart.update();
+  } else {
+    categoryChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(categoryCount),
+        datasets: [{
+          data: Object.values(categoryCount),
+          backgroundColor: [
+            '#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b',
+            '#fa709a', '#fee140', '#30cfd0', '#a8edea', '#fed6e3'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+}
+
+function renderQuantityChart(items) {
+  const ctx = document.getElementById('quantityChart').getContext('2d');
+  const quantityByItem = {};
+
+  function normalizedItemKey(name) {
+    return String(name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+
+  items.forEach((item) => {
+    const rawName = String(item.name || '').trim();
+    const key = normalizedItemKey(rawName);
+    if (!key) return;
+
+    if (!quantityByItem[key]) {
+      quantityByItem[key] = {
+        displayName: rawName,
+        quantity: 0
+      };
+    }
+
+    quantityByItem[key].quantity += (Number(item.quantity) || 0);
+  });
+
+  const topItems = Object.values(quantityByItem)
+    .map((entry) => ({ name: entry.displayName, quantity: entry.quantity }))
+    .sort((a, b) => b.quantity - a.quantity)
+    .slice(0, 10);
+  
+  if (quantityChart) {
+    quantityChart.data.labels = topItems.map(i => i.name);
+    quantityChart.data.datasets[0].data = topItems.map(i => i.quantity);
+    quantityChart.update();
+  } else {
+    quantityChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: topItems.map(i => i.name),
+        datasets: [{
+          label: 'Quantity',
+          data: topItems.map(i => i.quantity),
+          backgroundColor: '#667eea',
+          borderColor: '#764ba2',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
+
+function renderValueChart(items) {
+  const categoryValue = {};
+  items.forEach(item => {
+    const value = item.quantity * item.price;
+    categoryValue[item.category] = (categoryValue[item.category] || 0) + value;
+  });
+
+  const ctx = document.getElementById('valueChart').getContext('2d');
+  
+  if (valueChart) {
+    valueChart.data.labels = Object.keys(categoryValue);
+    valueChart.data.datasets[0].data = Object.values(categoryValue).map(v => v.toFixed(2));
+    valueChart.update();
+  } else {
+    valueChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: Object.keys(categoryValue),
+        datasets: [{
+          data: Object.values(categoryValue),
+          backgroundColor: [
+            '#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b',
+            '#fa709a', '#fee140', '#30cfd0', '#a8edea', '#fed6e3'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return '₹' + context.parsed.toFixed(2);
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+function renderPriceChart(items) {
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  const priceByItem = {};
+
+  function normalizedItemKey(name) {
+    return String(name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+
+  items.forEach((item) => {
+    const rawName = String(item.name || '').trim();
+    const key = normalizedItemKey(rawName);
+    if (!key) return;
+
+    // Keep the highest observed unit price per unique item name.
+    if (!priceByItem[key] || item.price > priceByItem[key].price) {
+      priceByItem[key] = {
+        displayName: rawName,
+        price: item.price
+      };
+    }
+  });
+
+  const topItems = Object.values(priceByItem)
+    .map((entry) => ({ name: entry.displayName, price: entry.price }))
+    .sort((a, b) => b.price - a.price)
+    .slice(0, 10);
+  
+  if (priceChart) {
+    priceChart.data.labels = topItems.map(i => i.name);
+    priceChart.data.datasets[0].data = topItems.map(i => i.price);
+    priceChart.update();
+  } else {
+    priceChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: topItems.map(i => i.name),
+        datasets: [{
+          label: 'Price (₹)',
+          data: topItems.map(i => i.price),
+          backgroundColor: '#764ba2',
+          borderColor: '#667eea',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
+
+// Startup is intentionally placed at the end to avoid accessing `let` variables
+// before they are initialized (e.g. chart instances, return classification state).
+loadInventory();
+updateSummary();
+renderCharts();
+// Old migration function - CSV file no longer available
+// runFullInventoryRepairFromCsv();
+
+// ==================== CENTER PROFILE MODAL ====================
+function openCenterProfile() {
+  const backdrop = document.getElementById('profileModalBackdrop');
+  if (!backdrop) return;
+  loadCenterProfile();
+  backdrop.classList.add('active');
+}
+
+function closeCenterProfile(event) {
+  if (event && event.target !== event.currentTarget) return;
+  const backdrop = document.getElementById('profileModalBackdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('active');
+}
+
+function loadCenterProfile() {
+  const profile = JSON.parse(localStorage.getItem('centerProfile') || '{}');
+  const centerName = localStorage.getItem('centerName') || '';
+  const nameEl = document.getElementById('profileCenterName');
+  const emailEl = document.getElementById('profileCenterEmail');
+  const addressEl = document.getElementById('profileCenterAddress');
+  const currentPasswordEl = document.getElementById('profileCenterCurrentPassword');
+  const newPasswordEl = document.getElementById('profileCenterNewPassword');
+  const confirmPasswordEl = document.getElementById('profileCenterConfirmPassword');
+
+  if (nameEl) nameEl.value = centerName;
+  if (emailEl) emailEl.value = profile.email || '';
+  if (addressEl) addressEl.value = profile.address || '';
+  if (currentPasswordEl) currentPasswordEl.value = '';
+  if (newPasswordEl) newPasswordEl.value = '';
+  if (confirmPasswordEl) confirmPasswordEl.value = '';
+}
+
+function saveCenterProfile() {
+  const emailEl = document.getElementById('profileCenterEmail');
+  const addressEl = document.getElementById('profileCenterAddress');
+  const currentPasswordEl = document.getElementById('profileCenterCurrentPassword');
+  const newPasswordEl = document.getElementById('profileCenterNewPassword');
+  const confirmPasswordEl = document.getElementById('profileCenterConfirmPassword');
+  const statusEl = document.getElementById('profileStatus');
+
+  const email = emailEl ? emailEl.value.trim() : '';
+  const address = addressEl ? addressEl.value.trim() : '';
+  const currentPassword = currentPasswordEl ? currentPasswordEl.value : '';
+  const newPassword = newPasswordEl ? newPasswordEl.value : '';
+  const confirmPassword = confirmPasswordEl ? confirmPasswordEl.value : '';
+
+  if (newPassword && newPassword !== confirmPassword) {
+    if (statusEl) statusEl.textContent = 'New passwords do not match.';
+    return;
+  }
+
+  const profile = { email, address };
+  localStorage.setItem('centerProfile', JSON.stringify(profile));
+  if (statusEl) statusEl.textContent = 'Profile updated successfully.';
+  setTimeout(() => {
+    if (statusEl) statusEl.textContent = '';
+  }, 2000);
+}
+
+// ==================== STUDENT REQUEST APPROVAL SYSTEM ====================
+function openStudentRequests() {
+  const centerNum = localStorage.getItem('centerID');
+  const studentRequests = JSON.parse(localStorage.getItem('studentRequests') || '{}');
+  const centerRequests = studentRequests[centerNum] || [];
+  
+  let html = '';
+  
+  if (centerRequests.length === 0) {
+    html = '<p style="color: #6b7280; text-align: center; padding: 40px 20px;">No pending student requests at this time.</p>';
+  } else {
+    centerRequests.forEach((request, index) => {
+      const requestDate = new Date(request.requestedAt).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      
+      html += `
+        <div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; background: #f9fafb;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">
+            <div>
+              <p style="margin: 0; font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 500;">Username</p>
+              <p style="margin: 8px 0 0 0; font-size: 14px; font-weight: 600; color: #111827;">${request.username}</p>
+            </div>
+            <div>
+              <p style="margin: 0; font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 500;">Email</p>
+              <p style="margin: 8px 0 0 0; font-size: 14px; color: #111827;">${request.email}</p>
+            </div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <p style="margin: 0; font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 500;">Requested On</p>
+            <p style="margin: 8px 0 0 0; font-size: 14px; color: #111827;">${requestDate}</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button onclick="approveStudentRequest('${request.username}', ${index})" style="flex: 1; padding: 10px 16px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;">✓ Approve</button>
+            <button onclick="rejectStudentRequest('${request.username}', ${index})" style="flex: 1; padding: 10px 16px; background: #ef4444; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;">✕ Reject</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+  
+  document.getElementById('studentRequestsList').innerHTML = html;
+  document.getElementById('studentRequestsModal').style.display = 'block';
+  
+  // Update button badge if there are pending requests
+  updateStudentRequestsButton();
+}
+
+function closeStudentRequests() {
+  document.getElementById('studentRequestsModal').style.display = 'none';
+}
+
+function approveStudentRequest(username, index) {
+  const centerNum = localStorage.getItem('centerID');
+  const students = JSON.parse(localStorage.getItem('students') || '[]');
+  const studentRequests = JSON.parse(localStorage.getItem('studentRequests') || '{}');
+  
+  // Find and approve the student
+  const student = students.find(s => s.username === username);
+  if (student) {
+    student.approved = true;
+    student.approvedAt = new Date().toISOString();
+    localStorage.setItem('students', JSON.stringify(students));
+  }
+  
+  // Remove from pending requests
+  if (studentRequests[centerNum]) {
+    studentRequests[centerNum] = studentRequests[centerNum].filter((req, i) => i !== index);
+    localStorage.setItem('studentRequests', JSON.stringify(studentRequests));
+  }
+  
+  alert(`Student "${username}" has been approved! They can now login and access all features.`);
+  openStudentRequests(); // Refresh the list
+}
+
+function rejectStudentRequest(username, index) {
+  const centerNum = localStorage.getItem('centerID');
+  const students = JSON.parse(localStorage.getItem('students') || '[]');
+  const studentRequests = JSON.parse(localStorage.getItem('studentRequests') || '{}');
+  
+  // Remove the student account
+  const studentIndex = students.findIndex(s => s.username === username);
+  if (studentIndex !== -1) {
+    students.splice(studentIndex, 1);
+    localStorage.setItem('students', JSON.stringify(students));
+  }
+  
+  // Remove from pending requests
+  if (studentRequests[centerNum]) {
+    studentRequests[centerNum] = studentRequests[centerNum].filter((req, i) => i !== index);
+    localStorage.setItem('studentRequests', JSON.stringify(studentRequests));
+  }
+  
+  alert(`Student "${username}" request has been rejected. The account has been removed.`);
+  openStudentRequests(); // Refresh the list
+}
+
+function updateStudentRequestsButton() {
+  const centerNum = localStorage.getItem('centerID');
+  const studentRequests = JSON.parse(localStorage.getItem('studentRequests') || '{}');
+  const centerRequests = studentRequests[centerNum] || [];
+  const btn = document.getElementById('studentRequestsBtn');
+  
+  if (centerRequests.length > 0) {
+    btn.textContent = `Student Requests (${centerRequests.length})`;
+    btn.style.background = 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)';
+  } else {
+    btn.textContent = 'Student Requests';
+    btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  }
+}
+
+// Update button on page load
+updateStudentRequestsButton();
+
+// Poll for new requests every 5 seconds
+setInterval(updateStudentRequestsButton, 5000);
+
+// Close modal when clicking outside
+document.getElementById('studentRequestsModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeStudentRequests();
+  }
+});
+
+</script>
+
+</body>
+</html>

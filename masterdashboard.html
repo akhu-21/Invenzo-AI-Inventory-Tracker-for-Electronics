@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Master Admin Dashboard – Invenzo">
+  <title>Master Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="node_modules/chart.js/dist/chart.umd.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js'"></script>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="brand-block">
+    <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+    <div>
+      <h2>Master Admin Dashboard</h2>
+      <span class="navbar-subtitle">Invenzo — All Centers Inventory</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span id="adminUsername"></span>
+    <button class="btn-navbar" onclick="navigateBack()"><i class="fas fa-arrow-left" style="margin-right:6px;"></i>Back</button>
+    <button class="btn-navbar" onclick="goToAdmin()"><i class="fas fa-users-gear" style="margin-right:6px;"></i>Manage Users</button>
+    <button class="btn-logout" onclick="logout()"><i class="fas fa-right-from-bracket" style="margin-right:6px;"></i>Logout</button>
+  </div>
+</div>
+
+<div class="master-container">
+  
+  <!-- Summary Cards -->
+  <div class="section">
+    <h3>Summary</h3>
+    <div class="summary-cards">
+      <div class="summary-card">
+        <h4>Total Items</h4>
+        <p id="totalItems" class="big-number">0</p>
+      </div>
+      <div class="summary-card">
+        <h4>Total Value</h4>
+        <p id="totalValue" class="big-number">₹0.00</p>
+      </div>
+      <div class="summary-card">
+        <h4>Active Centers</h4>
+        <p id="activeCenters" class="big-number">9</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="section">
+    <h3>Filter & Search</h3>
+    <div class="filter-group">
+      <input type="text" id="searchInput" placeholder="Search by item name..." class="form-input">
+      <select id="categoryFilter" class="form-input">
+        <option value="">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Furniture">Furniture</option>
+        <option value="Supplies">Supplies</option>
+        <option value="Equipment">Equipment</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="centerFilter" class="form-input">
+        <option value="">All Centers</option>
+        <option value="1">yelahanka</option>
+        <option value="2">mysore road</option>
+        <option value="3">JP nagar</option>
+        <option value="4">manglore</option>
+        <option value="5">mysore</option>
+        <option value="6">belagavi</option>
+        <option value="7">hubballi</option>
+        <option value="8">kalaburgi</option>
+        <option value="9">tumakur</option>
+      </select>
+      <input type="date" id="dateFilter" class="form-input" placeholder="Date">
+      <button class="btn-primary" onclick="applyFilters()">Search</button>
+      <button class="btn-secondary" onclick="clearFilters()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Centers Overview -->
+  <div class="section">
+    <h3>Centers Inventory Overview</h3>
+    <div class="centers-grid" id="centersGrid">
+      <!-- Generated dynamically -->
+    </div>
+  </div>
+
+  <!-- Analytics Charts -->
+  <div class="section">
+    <h3>📊 System Analytics</h3>
+    <p id="analyticsStatus" style="display:none; margin: 8px 0 16px 0; color: #fca5a5; font-weight: 600;"></p>
+    <div class="charts-grid">
+      <div class="chart-container">
+        <h4>Items by Category</h4>
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h4>Category-wise Inventory Value (₹)</h4>
+        <canvas id="valueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="charts-grid">
+      <div class="chart-container">
+        <h4>Inventory by Center</h4>
+        <canvas id="centerChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h4>Total Value by Center (₹)</h4>
+        <canvas id="centerValueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>📈 AI Predictions & Usage Trends</h3>
+    <p id="accuracySummary" style="margin: 8px 0 16px 0; color: #93c5fd; font-weight: 600;"></p>
+    <div class="charts-grid">
+      <div class="chart-container">
+        <h4>Product Usage Trends (Monthly)</h4>
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h4>Predictions vs Actual Usage</h4>
+        <canvas id="predictionChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Component Originality Checker</h3>
+    <p style="margin: 8px 0 12px 0; color: #cbd5e1;">
+      Upload a component image and check whether ESP32 / Arduino Uno R3 / Arduino Nano is Original or Clone.
+    </p>
+    <div class="filter-group" style="align-items: center; gap: 10px;">
+      <select id="masterComponentType" class="form-input" style="max-width: 240px;">
+        <option value="">Select component</option>
+        <option value="ESP32">ESP32</option>
+        <option value="Arduino Uno R3">Arduino Uno R3</option>
+        <option value="Arduino Nano">Arduino Nano</option>
+      </select>
+      <input type="file" id="masterComponentImage" class="form-input" accept="image/*" style="max-width: 320px;">
+      <button id="masterAuthCheckButton" class="btn-secondary" onclick="validateMasterComponent()">
+        <span id="masterAuthSpinner" class="loading-spinner" style="display:none; margin-right:8px;"></span>
+        <span id="masterAuthButtonText">Check Original / Clone</span>
+      </button>
+    </div>
+    <p id="masterClassificationStatus" style="margin:10px 0 0 0; color:#cbd5e1; font-size:14px;">
+      Originality check not run yet.
+    </p>
+  </div>
+
+  <!-- All Items Table -->
+  <div class="section">
+    <h3>All Items - All Centers</h3>
+    <table class="inventory-table">
+      <thead>
+        <tr>
+          <th>Center</th>
+          <th>Item Name</th>
+          <th>Category</th>
+          <th>Quantity</th>
+          <th>Price per Unit</th>
+          <th>Total Value</th>
+          <th>Date Added</th>
+        </tr>
+      </thead>
+      <tbody id="allItemsTable">
+      </tbody>
+    </table>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+      <button id="masterAllItemsShowMoreBtn" class="btn-secondary" onclick="showMoreMasterAllItems()" style="display:none;">Show More</button>
+      <button id="masterAllItemsShowLessBtn" class="btn-secondary" onclick="showLessMasterAllItems()" style="display:none;">Show Less</button>
+      <span id="masterAllItemsRowsInfo" style="color:#cbd5e1; font-size:13px;"></span>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+
+<script>
+
+// Check if user is logged in as master
+let role = checkSession();
+if(role !== "master"){
+  window.location = "index.html";
+}
+
+// Display current user
+let username = localStorage.getItem("username");
+document.getElementById("adminUsername").textContent = "Welcome: " + username;
+
+// Refresh summary and analytics when inventory changes across tabs/pages.
+window.addEventListener("storage", (event) => {
+  if (event.key === "centerInventories" || event.key === "inventoryRequests" || event.key === "inventoryRefreshToken") {
+    refreshMasterDashboard();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refreshMasterDashboard();
+  }
+});
+
+window.addEventListener("focus", refreshMasterDashboard);
+
+function loadCentersOverview(){
+  let inventories = getCenterInventories();
+  let html = "";
+
+  for(let centerNum = 1; centerNum <= 9; centerNum++){
+    let items = inventories[String(centerNum)] || [];
+    let totalItems = items.length;
+    let totalValue = items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+
+    html += `
+    <div class="center-card">
+      <h4>${getCenterName(centerNum)}</h4>
+      <p><strong>Items:</strong> ${totalItems}</p>
+      <p><strong>Total Value:</strong> ₹${totalValue.toFixed(2)}</p>
+      <button class="btn-primary" onclick="viewCenterDetails(${centerNum})">View Details</button>
+    </div>
+    `;
+  }
+
+  document.getElementById("centersGrid").innerHTML = html;
+}
+
+const MASTER_ROWS_INITIAL = 5;
+const MASTER_ROWS_STEP = 10;
+let masterAllItemsVisibleCount = MASTER_ROWS_INITIAL;
+
+function renderMasterAllItemsTable(items, resetVisibleCount) {
+  let html = "";
+  const totalRows = items.length;
+
+  if (resetVisibleCount) {
+    masterAllItemsVisibleCount = MASTER_ROWS_INITIAL;
+  }
+  if (masterAllItemsVisibleCount < MASTER_ROWS_INITIAL) {
+    masterAllItemsVisibleCount = MASTER_ROWS_INITIAL;
+  }
+  if (masterAllItemsVisibleCount > totalRows) {
+    masterAllItemsVisibleCount = totalRows;
+  }
+
+  const visibleRows = items.slice(0, masterAllItemsVisibleCount);
+
+  if (totalRows === 0) {
+    html = "<tr><td colspan='7' style='text-align:center;'>No items in inventory</td></tr>";
+  } else {
+    visibleRows.forEach(item => {
+      html += `
+      <tr>
+        <td>${item.center}</td>
+        <td>${item.name}</td>
+        <td>${item.category}</td>
+        <td>${item.quantity}</td>
+        <td>₹${item.price.toFixed(2)}</td>
+        <td>₹${(item.quantity * item.price).toFixed(2)}</td>
+        <td>${item.dateAdded}</td>
+      </tr>
+      `;
+    });
+  }
+
+  document.getElementById("allItemsTable").innerHTML = html;
+
+  const showMoreBtn = document.getElementById("masterAllItemsShowMoreBtn");
+  const showLessBtn = document.getElementById("masterAllItemsShowLessBtn");
+  const rowsInfo = document.getElementById("masterAllItemsRowsInfo");
+  const shown = totalRows === 0 ? 0 : visibleRows.length;
+
+  if (rowsInfo) {
+    rowsInfo.textContent = `Showing ${shown} of ${totalRows} items`;
+  }
+  if (showMoreBtn) {
+    showMoreBtn.style.display = shown < totalRows ? "inline-flex" : "none";
+  }
+  if (showLessBtn) {
+    showLessBtn.style.display = shown > MASTER_ROWS_INITIAL ? "inline-flex" : "none";
+  }
+}
+
+function showMoreMasterAllItems() {
+  masterAllItemsVisibleCount += MASTER_ROWS_STEP;
+  loadAllItems(false);
+}
+
+function showLessMasterAllItems() {
+  masterAllItemsVisibleCount = MASTER_ROWS_INITIAL;
+  loadAllItems(false);
+}
+
+function viewCenterDetails(centerNum){
+  let inventories = getCenterInventories();
+  let items = inventories[String(centerNum)] || [];
+  const centerItems = items.map(item => ({
+    center: getCenterName(centerNum),
+    centerNum,
+    name: item.name,
+    category: item.category,
+    quantity: item.quantity,
+    price: item.price,
+    dateAdded: item.dateAdded
+  }));
+
+  // Scroll to table and update it
+  renderMasterAllItemsTable(centerItems, true);
+  document.querySelector('.inventory-table').scrollIntoView({behavior: 'smooth'});
+}
+
+function loadAllItems(resetVisibleCount = true){
+  let allData = getAllCentersInventory();
+  renderMasterAllItemsTable(allData, resetVisibleCount);
+}
+
+function applyFilters(){
+  let searchText = document.getElementById("searchInput").value.toLowerCase();
+  let category = document.getElementById("categoryFilter").value;
+  let centerNum = document.getElementById("centerFilter").value;
+  let dateFilter = document.getElementById("dateFilter").value;
+
+  let allData = getAllCentersInventory();
+  let filtered = allData.filter(item => {
+    let matchSearch = item.name.toLowerCase().includes(searchText);
+    let matchCategory = category === "" || item.category === category;
+    let matchCenter = centerNum === "" || item.centerNum.toString() === centerNum;
+    
+    // Check date (item.dateAdded is usually "M/D/YYYY" or "YYYY-MM-DD")
+    let matchDate = true;
+    if(dateFilter) {
+      // compare parsed dates
+      let itemDate = new Date(item.dateAdded).toDateString();
+      let filterDateStr = new Date(dateFilter).toDateString();
+      if(itemDate !== filterDateStr) matchDate = false;
+    }
+    
+    return matchSearch && matchCategory && matchCenter && matchDate;
+  });
+
+  renderMasterAllItemsTable(filtered, true);
+}
+
+function clearFilters(){
+  document.getElementById("searchInput").value = "";
+  document.getElementById("categoryFilter").value = "";
+  document.getElementById("centerFilter").value = "";
+  document.getElementById("dateFilter").value = "";
+  loadAllItems();
+}
+
+function updateSummary(){
+  let allData = getAllCentersInventory();
+  let totalItems = allData.length;
+  let totalValue = allData.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+
+  document.getElementById("totalItems").textContent = totalItems;
+  document.getElementById("totalValue").textContent = "₹" + totalValue.toFixed(2);
+}
+
+// ==================== MASTER CHARTS FUNCTIONS ====================
+
+let masterCategoryChart, masterValueChart, masterCenterChart, masterCenterValueChart;
+let masterTrendChart, masterPredictionChart;
+
+function setAnalyticsStatus(message, isError = true) {
+  const el = document.getElementById("analyticsStatus");
+  if (!el) return;
+
+  if (!message) {
+    el.style.display = "none";
+    el.textContent = "";
+    return;
+  }
+
+  el.style.display = "block";
+  el.style.color = isError ? "#fca5a5" : "#93c5fd";
+  el.textContent = message;
+}
+
+function ensureChartJsLoaded() {
+  return new Promise((resolve, reject) => {
+    if (typeof Chart !== "undefined") {
+      resolve();
+      return;
+    }
+
+    const sources = [
+      "node_modules/chart.js/dist/chart.umd.js",
+      "https://cdn.jsdelivr.net/npm/chart.js",
+      "https://unpkg.com/chart.js@4.5.1/dist/chart.umd.js"
+    ];
+
+    let idx = 0;
+
+    function tryNext() {
+      if (typeof Chart !== "undefined") {
+        resolve();
+        return;
+      }
+
+      if (idx >= sources.length) {
+        reject(new Error("Unable to load Chart.js"));
+        return;
+      }
+
+      const src = sources[idx++];
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => {
+        if (typeof Chart !== "undefined") {
+          resolve();
+        } else {
+          tryNext();
+        }
+      };
+      script.onerror = () => {
+        tryNext();
+      };
+      document.head.appendChild(script);
+    }
+
+    tryNext();
+  });
+}
+
+function initializeMasterDashboard() {
+  ensureChartJsLoaded()
+    .then(() => {
+      setAnalyticsStatus("");
+      renderMasterCharts();
+    })
+    .catch((err) => {
+      console.error("Analytics load error:", err);
+      setAnalyticsStatus("Analytics unavailable: Chart library failed to load.");
+    });
+}
+
+function toSafeNumber(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function getCanvasContext(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  return canvas.getContext('2d');
+}
+
+function refreshMasterDashboard() {
+  loadCentersOverview();
+  loadAllItems();
+  updateSummary();
+
+  if (typeof Chart !== "undefined") {
+    setAnalyticsStatus("");
+    renderMasterCharts();
+    return;
+  }
+
+  initializeMasterDashboard();
+}
+
+function renderMasterCharts() {
+  if (typeof Chart === "undefined") {
+    setAnalyticsStatus("Analytics unavailable: Chart library not loaded.");
+    console.error("Chart.js not loaded. Analytics charts cannot render.");
+    return;
+  }
+
+  let allData = getAllCentersInventory();
+  
+  if (allData.length === 0) {
+    setAnalyticsStatus("No inventory data available for analytics.", false);
+    document.querySelectorAll('.chart-container').forEach(el => {
+      el.style.display = 'none';
+    });
+    return;
+  }
+
+  setAnalyticsStatus("");
+  
+  document.querySelectorAll('.chart-container').forEach(el => {
+    el.style.display = 'block';
+  });
+
+  renderMasterCategoryChart(allData);
+  renderMasterValueChart(allData);
+  renderMasterCenterChart(allData);
+  renderMasterCenterValueChart(allData);
+  renderForecastCharts(allData);
+}
+
+async function renderForecastCharts(allData) {
+  try {
+    const response = await fetch('/api/analytics/forecast-accuracy');
+    if (!response.ok) {
+      throw new Error('Forecast analytics request failed');
+    }
+
+    const payload = await response.json();
+    renderTrendChart(allData, payload.trend);
+    renderPredictionChart(allData, payload.prediction);
+    updateAccuracySummary(payload.algorithm, payload.metrics);
+  } catch (error) {
+    console.error('Forecast analytics unavailable:', error);
+    renderTrendChart(allData, null);
+    renderPredictionChart(allData, null);
+    updateAccuracySummary('Local baseline', null);
+  }
+}
+
+function updateAccuracySummary(algorithm, metrics) {
+  const summary = document.getElementById('accuracySummary');
+  if (!summary) return;
+
+  if (!metrics || !Number.isFinite(metrics.mae) || !Number.isFinite(metrics.rmse) || !Number.isFinite(metrics.mape)) {
+    summary.textContent = `${algorithm}: Accuracy metrics are not available yet (insufficient historical data).`;
+    return;
+  }
+
+  summary.textContent = `${algorithm}: MAE ${metrics.mae}, RMSE ${metrics.rmse}, MAPE ${metrics.mape}% (samples: ${metrics.samples || 0}).`;
+}
+
+function renderMasterCategoryChart(allData) {
+  const categoryCount = {};
+  allData.forEach(item => {
+    const category = item.category || "Other";
+    categoryCount[category] = (categoryCount[category] || 0) + 1;
+  });
+
+  const ctx = getCanvasContext('categoryChart');
+  if (!ctx) return;
+  
+  if (masterCategoryChart) {
+    masterCategoryChart.data.labels = Object.keys(categoryCount);
+    masterCategoryChart.data.datasets[0].data = Object.values(categoryCount);
+    masterCategoryChart.update();
+  } else {
+    masterCategoryChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(categoryCount),
+        datasets: [{
+          data: Object.values(categoryCount),
+          backgroundColor: [
+            '#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b',
+            '#fa709a', '#fee140', '#30cfd0', '#a8edea', '#fed6e3'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+}
+
+function renderMasterValueChart(allData) {
+  const categoryValue = {};
+  allData.forEach(item => {
+    const category = item.category || "Other";
+    const value = toSafeNumber(item.quantity) * toSafeNumber(item.price);
+    categoryValue[category] = (categoryValue[category] || 0) + value;
+  });
+
+  const ctx = getCanvasContext('valueChart');
+  if (!ctx) return;
+  
+  if (masterValueChart) {
+    masterValueChart.data.labels = Object.keys(categoryValue);
+    masterValueChart.data.datasets[0].data = Object.values(categoryValue).map(v => v.toFixed(2));
+    masterValueChart.update();
+  } else {
+    masterValueChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: Object.keys(categoryValue),
+        datasets: [{
+          data: Object.values(categoryValue),
+          backgroundColor: [
+            '#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b',
+            '#fa709a', '#fee140', '#30cfd0', '#a8edea', '#fed6e3'
+          ],
+          borderColor: '#fff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return '₹' + context.parsed.toFixed(2);
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+function renderMasterCenterChart(allData) {
+  const centerCount = {};
+  allData.forEach(item => {
+    const center = item.center || "Unknown";
+    centerCount[center] = (centerCount[center] || 0) + 1;
+  });
+
+  const ctx = getCanvasContext('centerChart');
+  if (!ctx) return;
+  
+  if (masterCenterChart) {
+    masterCenterChart.data.labels = Object.keys(centerCount);
+    masterCenterChart.data.datasets[0].data = Object.values(centerCount);
+    masterCenterChart.update();
+  } else {
+    masterCenterChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(centerCount),
+        datasets: [{
+          label: 'Number of Items',
+          data: Object.values(centerCount),
+          backgroundColor: '#667eea',
+          borderColor: '#764ba2',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
+
+function renderMasterCenterValueChart(allData) {
+  const centerValue = {};
+  allData.forEach(item => {
+    const center = item.center || "Unknown";
+    const value = toSafeNumber(item.quantity) * toSafeNumber(item.price);
+    centerValue[center] = (centerValue[center] || 0) + value;
+  });
+
+  const ctx = getCanvasContext('centerValueChart');
+  if (!ctx) return;
+  
+  if (masterCenterValueChart) {
+    masterCenterValueChart.data.labels = Object.keys(centerValue);
+    masterCenterValueChart.data.datasets[0].data = Object.values(centerValue).map(v => v.toFixed(2));
+    masterCenterValueChart.update();
+  } else {
+    masterCenterValueChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(centerValue),
+        datasets: [{
+          label: 'Total Value (₹)',
+          data: Object.values(centerValue),
+          backgroundColor: '#764ba2',
+          borderColor: '#667eea',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return '₹' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
+
+function renderTrendChart(allData, trendData) {
+  const ctx = getCanvasContext('trendChart');
+  if (!ctx) return;
+
+  let labels = [];
+  let dataPoints = [];
+
+  if (trendData && Array.isArray(trendData.labels) && Array.isArray(trendData.totals) && trendData.labels.length > 0) {
+    labels = trendData.labels;
+    dataPoints = trendData.totals;
+  } else {
+    const monthMap = {};
+    allData.forEach(item => {
+      const rawDate = item.dateAdded ? new Date(item.dateAdded) : null;
+      if (!rawDate || Number.isNaN(rawDate.getTime())) return;
+      const monthKey = `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}`;
+      monthMap[monthKey] = (monthMap[monthKey] || 0) + toSafeNumber(item.quantity);
+    });
+
+    labels = Object.keys(monthMap).sort();
+    dataPoints = labels.map(label => monthMap[label]);
+
+    if (labels.length === 0) {
+      labels = ['No Data'];
+      dataPoints = [0];
+    }
+  }
+
+  if (masterTrendChart) {
+    masterTrendChart.data.labels = labels;
+    masterTrendChart.data.datasets[0].data = dataPoints;
+    masterTrendChart.update();
+  } else {
+    masterTrendChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Overall Product Usage Trend',
+          data: dataPoints,
+          borderColor: '#4facfe',
+          backgroundColor: 'rgba(79, 172, 254, 0.2)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+}
+
+function renderPredictionChart(allData, predictionData) {
+  const ctx = getCanvasContext('predictionChart');
+  if (!ctx) return;
+
+  let labels = [];
+  let actuals = [];
+  let predicted = [];
+
+  if (predictionData && Array.isArray(predictionData.labels) && predictionData.labels.length > 0) {
+    labels = predictionData.labels;
+    actuals = Array.isArray(predictionData.actual) ? predictionData.actual : [];
+    predicted = Array.isArray(predictionData.predicted) ? predictionData.predicted : [];
+  } else {
+    const categoryMap = {};
+    allData.forEach(item => {
+      const category = item.category || 'Other';
+      categoryMap[category] = (categoryMap[category] || 0) + toSafeNumber(item.quantity);
+    });
+
+    labels = Object.keys(categoryMap);
+    actuals = labels.map(label => categoryMap[label]);
+    predicted = actuals.map(val => Number((val * 0.95).toFixed(2)));
+
+    if (labels.length === 0) {
+      labels = ['No Data'];
+      actuals = [0];
+      predicted = [0];
+    }
+  }
+
+  if (masterPredictionChart) {
+    masterPredictionChart.data.labels = labels;
+    masterPredictionChart.data.datasets[0].data = actuals;
+    masterPredictionChart.data.datasets[1].data = predicted;
+    masterPredictionChart.update();
+  } else {
+    masterPredictionChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Actual Usage',
+            data: actuals,
+            backgroundColor: '#667eea',
+            borderRadius: 4
+          },
+          {
+            label: 'Forecast (Baseline)',
+            data: predicted,
+            backgroundColor: '#f093fb',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+}
+
+function goToAdmin(){
+  window.location = "admin.html";
+}
+
+let lastMasterClassification = null;
+
+function clearMasterClassificationStatus() {
+  lastMasterClassification = null;
+  setMasterCheckLoading(false);
+  const statusEl = document.getElementById("masterClassificationStatus");
+  if (!statusEl) return;
+  statusEl.style.color = "#cbd5e1";
+  statusEl.textContent = "Originality check not run yet.";
+}
+
+function setMasterClassificationStatus(message, isError) {
+  const statusEl = document.getElementById("masterClassificationStatus");
+  if (!statusEl) return;
+  statusEl.style.color = isError ? "#fca5a5" : "#86efac";
+  statusEl.textContent = message;
+}
+
+function setMasterCheckLoading(isLoading) {
+  const buttonEl = document.getElementById("masterAuthCheckButton");
+  const spinnerEl = document.getElementById("masterAuthSpinner");
+  const textEl = document.getElementById("masterAuthButtonText");
+
+  if (buttonEl) {
+    buttonEl.disabled = isLoading;
+  }
+  if (spinnerEl) {
+    spinnerEl.style.display = isLoading ? "inline-block" : "none";
+  }
+  if (textEl) {
+    textEl.textContent = isLoading ? "Checking..." : "Check Original / Clone";
+  }
+}
+
+function getMasterApiBaseUrl() {
+  if (window.location.protocol === "file:") {
+    return "http://localhost:3000";
+  }
+  return "";
+}
+
+function preprocessMasterImageForClassifier(file, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    const timeoutId = window.setTimeout(() => {
+      try {
+        reader.abort();
+      } catch (_err) {
+        // ignore abort errors
+      }
+      reject(new Error("IMAGE_READ_TIMEOUT"));
+    }, timeoutMs);
+
+    reader.onload = () => {
+      const img = new Image();
+
+      img.onload = () => {
+        clearTimeout(timeoutId);
+
+        const maxDim = 640;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const targetWidth = Math.max(1, Math.round(img.width * scale));
+        const targetHeight = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("IMAGE_PROCESSING_FAILED"));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+
+      img.onerror = () => {
+        clearTimeout(timeoutId);
+        reject(new Error("INVALID_IMAGE_FILE"));
+      };
+
+      img.src = String(reader.result || "");
+    };
+
+    reader.onerror = () => {
+      clearTimeout(timeoutId);
+      reject(new Error("Failed to read image file."));
+    };
+
+    reader.onabort = () => {
+      clearTimeout(timeoutId);
+      reject(new Error("IMAGE_READ_ABORTED"));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+async function validateMasterComponent() {
+  const componentSelect = document.getElementById("masterComponentType");
+  const imageInput = document.getElementById("masterComponentImage");
+  const selectedComponent = componentSelect ? componentSelect.value : "";
+  const imageFile = imageInput && imageInput.files && imageInput.files[0] ? imageInput.files[0] : null;
+  const requestTimeoutMs = 90000;
+  const readTimeoutMs = 15000;
+  let timeoutId = null;
+
+  if (!selectedComponent) {
+    setMasterClassificationStatus("Select ESP32, Arduino Uno R3, or Arduino Nano before running check.", true);
+    return;
+  }
+
+  if (!imageFile) {
+    setMasterClassificationStatus("Upload a component image before running check.", true);
+    return;
+  }
+
+  setMasterClassificationStatus("Preparing image for analysis...", false);
+  setMasterCheckLoading(true);
+  lastMasterClassification = null;
+
+  try {
+    const imageDataUrl = await preprocessMasterImageForClassifier(imageFile, readTimeoutMs);
+    const controller = new AbortController();
+    timeoutId = window.setTimeout(() => controller.abort(), requestTimeoutMs);
+
+    setMasterClassificationStatus("Running model inference...", false);
+
+    const response = await fetch(`${getMasterApiBaseUrl()}/api/components/authenticate-return`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        component_name: selectedComponent,
+        image_base64: imageDataUrl
+      })
+    });
+
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+
+    const payload = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errorMessage = payload && payload.error
+        ? payload.error
+        : `Classification failed (HTTP ${response.status}). Ensure backend server is running on localhost:3000.`;
+      setMasterClassificationStatus(errorMessage, true);
+      return;
+    }
+
+    if (!payload) {
+      setMasterClassificationStatus("Classifier returned an unexpected response format.", true);
+      return;
+    }
+
+    lastMasterClassification = payload;
+    // Prefer explicit component name if provided
+    const componentName = payload.component_name || payload.component || String(payload.prediction || "").replace(/_/g, ' ');
+    const componentConfidence = Number(payload.confidence || payload.component_confidence || 0) * 100;
+    const originality = payload.originality || payload.prediction || null;
+    const originalityConf = Number(payload.originality_confidence || 0) * 100;
+
+    if (payload.component_name || payload.component) {
+      // show component + originality if available
+      const statusParts = [];
+      statusParts.push(`${componentName} (${componentConfidence.toFixed(1)}% confidence)`);
+      if (payload.originality) {
+        statusParts.push(`${payload.originality.toUpperCase()} (${originalityConf.toFixed(1)}% confidence)`);
+      }
+
+      setMasterClassificationStatus(`Result: ${statusParts.join(' — ')}` , false);
+    } else {
+      // fallback to previous display
+      const confidencePercent = Number(payload.confidence || 0) * 100;
+      const predictionText = String(payload.prediction || "").toUpperCase();
+      setMasterClassificationStatus(`Result: ${predictionText} (${confidencePercent.toFixed(1)}% accuracy)`, false);
+    }
+  } catch (err) {
+    console.error("Master component check failed:", err);
+    const timedOut = String(err && err.name ? err.name : "") === "AbortError";
+    const imageReadTimedOut = String(err && err.message ? err.message : "") === "IMAGE_READ_TIMEOUT";
+    const invalidImage = String(err && err.message ? err.message : "") === "INVALID_IMAGE_FILE";
+
+    setMasterClassificationStatus(
+      imageReadTimedOut
+        ? "Image reading timed out. Try a smaller image."
+        : (invalidImage
+          ? "Selected file is not a valid image. Use JPG/PNG."
+          : (timedOut
+            ? "Classification timed out. Start or restart backend server and try again."
+            : "Classification request failed. Ensure backend server and model are ready.")),
+      true
+    );
+  } finally {
+    setMasterCheckLoading(false);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
+document.getElementById("masterComponentType").addEventListener("change", clearMasterClassificationStatus);
+document.getElementById("masterComponentImage").addEventListener("change", clearMasterClassificationStatus);
+
+// ==================== INVENTORY REQUEST FUNCTIONS ====================
+
+function loadRequests() {
+  let requests = JSON.parse(localStorage.getItem("inventoryRequests")) || [];
+  let html = "";
+
+  if (requests.length === 0) {
+    html = "<tr><td colspan='7' style='text-align:center; padding: 20px;'>No inventory requests from centers.</td></tr>";
+  } else {
+    requests.sort((a, b) => new Date(b.request_date) - new Date(a.request_date));
+    requests.forEach(req => {
+      let statusColor = "#ffcc00";
+      if (req.status === "approved") statusColor = "#00cc00";
+      else if (req.status === "rejected") statusColor = "#ff6666";
+      
+      let actionButtons = "";
+      if (req.status === "pending") {
+        actionButtons = `
+          <button class="btn-edit" onclick="approveRequest(${req.id})">✓ Approve</button>
+          <button class="btn-delete" onclick="rejectRequest(${req.id})">✗ Reject</button>
+        `;
+      } else {
+        actionButtons = `<span style="color: ${statusColor}; font-weight: bold;">${req.status.toUpperCase()}</span>`;
+      }
+      
+      html += `
+      <tr>
+        <td>${req.center_name}</td>
+        <td>${req.request_from_user}</td>
+        <td>${req.item_name}</td>
+        <td>${req.quantity}</td>
+        <td>${req.request_date}</td>
+        <td><span style="color: ${statusColor}; font-weight: bold;">${req.status.toUpperCase()}</span></td>
+        <td>${actionButtons}</td>
+      </tr>
+      `;
+    });
+  }
+
+  document.getElementById("requestsTable").innerHTML = html;
+}
+
+function approveRequest(requestId) {
+  if (!confirm("Approve this inventory request?")) return;
+  
+  let requests = JSON.parse(localStorage.getItem("inventoryRequests")) || [];
+  let request = requests.find(r => r.id === requestId);
+  
+  if (request) {
+    // Add item to the center's inventory
+    addInventoryItem(request.request_from_center, request.item_name, request.quantity, 0, "Requested");
+    
+    // Mark request as approved
+    request.status = "approved";
+    request.approved_by = username;
+    localStorage.setItem("inventoryRequests", JSON.stringify(requests));
+    
+    // Refresh displays
+    loadRequests();
+    loadAllItems();
+    loadCentersOverview();
+    updateSummary();
+    
+    alert("✓ Request approved!\n✓ Items added to Center " + request.request_from_center + " inventory!");
+  }
+}
+
+function rejectRequest(requestId) {
+  if (!confirm("Reject this inventory request?")) return;
+  
+  let requests = JSON.parse(localStorage.getItem("inventoryRequests")) || [];
+  let request = requests.find(r => r.id === requestId);
+  
+  if (request) {
+    request.status = "rejected";
+    request.approved_by = username;
+    localStorage.setItem("inventoryRequests", JSON.stringify(requests));
+    loadRequests();
+    alert("Request rejected! ✗");
+  }
+}
+
+function filterRequests() {
+  let statusFilter = document.getElementById("requestStatusFilter").value;
+  let allRequests = JSON.parse(localStorage.getItem("inventoryRequests")) || [];
+  
+  let filtered = statusFilter === "" ? allRequests : allRequests.filter(r => r.status === statusFilter);
+  let html = "";
+
+  if (filtered.length === 0) {
+    html = `<tr><td colspan='7' style='text-align:center; padding: 20px;'>No requests with status: ${statusFilter}</td></tr>`;
+  } else {
+    filtered.sort((a, b) => new Date(b.request_date) - new Date(a.request_date));
+    filtered.forEach(req => {
+      let statusColor = "#ffcc00";
+      if (req.status === "approved") statusColor = "#00cc00";
+      else if (req.status === "rejected") statusColor = "#ff6666";
+      
+      let actionButtons = "";
+      if (req.status === "pending") {
+        actionButtons = `
+          <button class="btn-edit" onclick="approveRequest(${req.id})">✓ Approve</button>
+          <button class="btn-delete" onclick="rejectRequest(${req.id})">✗ Reject</button>
+        `;
+      } else {
+        actionButtons = `<span style="color: ${statusColor}; font-weight: bold;">${req.status.toUpperCase()}</span>`;
+      }
+      
+      html += `
+      <tr>
+        <td>${req.center_name}</td>
+        <td>${req.request_from_user}</td>
+        <td>${req.item_name}</td>
+        <td>${req.quantity}</td>
+        <td>${req.request_date}</td>
+        <td><span style="color: ${statusColor}; font-weight: bold;">${req.status.toUpperCase()}</span></td>
+        <td>${actionButtons}</td>
+      </tr>
+      `;
+    });
+  }
+
+  document.getElementById("requestsTable").innerHTML = html;
+}
+
+// Startup is intentionally at the end to avoid accessing `let/const` variables
+// before they are initialized (e.g. masterAllItemsVisibleCount pagination state).
+loadCentersOverview();
+loadAllItems();
+updateSummary();
+initializeMasterDashboard();
+
+</script>
+
+</body>
+</html>

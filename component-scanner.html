@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Scanner - Inventory Management</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .scanner-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .scanner-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .scanner-header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .scanner-header p {
+            margin: 10px 0 0 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .scanner-content {
+            padding: 30px;
+        }
+
+        .webcam-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .webcam-feed {
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #videoStream {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .webcam-placeholder {
+            color: #999;
+            text-align: center;
+            width: 100%;
+        }
+
+        .webcam-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .control-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            width: 100%;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            border-color: #bbb;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .component-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 0 0 20px 0;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .confidence-badge.high {
+            background: #27ae60;
+        }
+
+        .confidence-badge.medium {
+            background: #f39c12;
+        }
+
+        .confidence-badge.low {
+            background: #e74c3c;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #667eea;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .info-card p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .info-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffe0e0;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background: #e0ffe0;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #764ba2;
+        }
+
+        @media (max-width: 768px) {
+            .webcam-section {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scanner-header h1 {
+                font-size: 24px;
+            }
+
+            .component-name {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanner-container">
+        <div class="scanner-header">
+            <a href="studentdashboard.html" class="back-link">← Back to Dashboard</a>
+            <h1>📱 Component Scanner</h1>
+            <p>Scan electronic components through your webcam to learn about their specifications and uses</p>
+        </div>
+
+        <div class="scanner-content">
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="webcam-section">
+                <div class="webcam-feed">
+                    <video id="videoStream" autoplay playsinline muted></video>
+                    <div class="webcam-placeholder" id="placeholderText">
+                        <p>📷 Initializing camera...</p>
+                    </div>
+                </div>
+
+                <div class="webcam-controls">
+                    <div class="control-group">
+                        <label>Camera Status</label>
+                        <p id="cameraStatus" style="color: #999; margin: 0;">Initializing...</p>
+                    </div>
+
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="captureBtn" disabled onclick="captureImage()">
+                            📸 Capture & Scan Component
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <button class="btn btn-secondary" id="resetBtn" onclick="resetScanner()" style="display: none;">
+                            🔄 Scan Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loadingSection">
+                <div class="spinner"></div>
+                <p>Analyzing component... Please wait</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <h2 class="component-name" id="componentName"></h2>
+                <div id="confidenceBadge"></div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Type</h3>
+                        <p id="componentType">-</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Power Requirements</h3>
+                        <p id="powerRequirements">-</p>
+                    </div>
+
+                    <div class="info-card full">
+                        <h3>Description</h3>
+                        <p id="description">-</p>
+                    </div>
+
+                    <div class="info-card full">
+                        <h3>Pin Configuration</h3>
+                        <p id="pinConfiguration">-</p>
+                    </div>
+
+                    <div class="info-card full">
+                        <h3>Common Uses & Projects</h3>
+                        <p id="commonUses">-</p>
+                    </div>
+
+                    <div class="info-card full">
+                        <h3>Specifications</h3>
+                        <p id="specifications">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const video = document.getElementById('videoStream');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultSection = document.getElementById('resultSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const placeholderText = document.getElementById('placeholderText');
+
+        // Initialize webcam
+        async function initializeWebcam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false
+                });
+
+                video.srcObject = stream;
+                video.style.display = 'block';
+                placeholderText.style.display = 'none';
+                cameraStatus.textContent = '✅ Camera ready';
+                cameraStatus.style.color = '#27ae60';
+                captureBtn.disabled = false;
+            } catch (err) {
+                cameraStatus.textContent = '❌ Camera access denied';
+                cameraStatus.style.color = '#e74c3c';
+                showError('Camera access denied. Please check permissions and refresh the page.');
+            }
+        }
+
+        // Capture image from video
+        function captureImage() {
+            if (!video.srcObject) {
+                showError('Camera is not ready.');
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+            captureBtn.disabled = true;
+            resetBtn.style.display = 'none';
+            loadingSection.classList.add('show');
+            resultSection.classList.remove('show');
+            errorMessage.classList.remove('show');
+
+            identifyComponent(imageData);
+        }
+
+        // Send image to backend for identification
+        async function identifyComponent(imageData) {
+            try {
+                const response = await fetch('/api/components/identify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ image_base64: imageData })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to identify component');
+                }
+
+                displayResults(result);
+            } catch (err) {
+                showError(err.message || 'Error identifying component. Please try again.');
+                captureBtn.disabled = false;
+                loadingSection.classList.remove('show');
+            }
+        }
+
+        // Display component information
+        function displayResults(data) {
+            const info = data.component_info;
+            const detection = data.detection;
+            const displayName = normalizeComponentLabel(info && info.component_name ? info.component_name : detection && detection.component_name);
+
+            // Check if no component was detected
+            if (!detection.component_name || displayName === 'Product Mismatch') {
+                // Show product mismatch message
+                document.getElementById('componentName').textContent = 'Product Mismatch';
+                document.getElementById('confidenceBadge').innerHTML = '<div class="confidence-badge low">Product mismatch detected in image</div>';
+
+                // Clear component details
+                document.getElementById('componentType').textContent = '-';
+                document.getElementById('description').textContent = info.description || 'Please ensure the component is clearly visible in the camera frame and try again.';
+                document.getElementById('pinConfiguration').textContent = '-';
+                document.getElementById('powerRequirements').textContent = '-';
+                document.getElementById('commonUses').textContent = '-';
+                document.getElementById('specifications').textContent = '-';
+
+                loadingSection.classList.remove('show');
+                resultSection.classList.add('show');
+                resetBtn.style.display = 'block';
+                captureBtn.disabled = false;
+                return;
+            }
+
+            // Component name
+            document.getElementById('componentName').textContent = displayName;
+
+            // Confidence badge
+            const confidence = Math.round(detection.confidence * 100);
+            const confidenceBadge = document.getElementById('confidenceBadge');
+            let badgeClass = 'low';
+            if (confidence > 80) badgeClass = 'high';
+            else if (confidence > 60) badgeClass = 'medium';
+
+            confidenceBadge.innerHTML = `<div class="confidence-badge ${badgeClass}">Confidence: ${confidence}%</div>`;
+
+            // Component details
+            document.getElementById('componentType').textContent = info.component_type;
+            document.getElementById('description').textContent = info.description;
+            document.getElementById('pinConfiguration').textContent = info.pin_configuration;
+            document.getElementById('powerRequirements').textContent = info.power_requirements;
+            document.getElementById('commonUses').textContent = info.common_uses;
+            document.getElementById('specifications').textContent = info.specifications;
+
+            loadingSection.classList.remove('show');
+            resultSection.classList.add('show');
+            resetBtn.style.display = 'block';
+            captureBtn.disabled = false;
+        }
+
+        // Reset scanner for next scan
+        function resetScanner() {
+            resultSection.classList.remove('show');
+            loadingSection.classList.remove('show');
+            errorMessage.classList.remove('show');
+            captureBtn.disabled = false;
+            resetBtn.style.display = 'none';
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function normalizeComponentLabel(value) {
+            const text = String(value || '').trim();
+            const lower = text.toLowerCase();
+            if (!text) return 'Product Mismatch';
+            if (lower.includes('no components') || lower.includes('no component') || lower.includes('no component detected')) {
+                return 'Product Mismatch';
+            }
+            return text;
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initializeWebcam);
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

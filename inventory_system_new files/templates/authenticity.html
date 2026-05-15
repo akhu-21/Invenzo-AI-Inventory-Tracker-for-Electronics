@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Original vs Duplicate Detector</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            padding:40px;
+        }
+
+        .container{
+            max-width:600px;
+            margin:auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+            text-align:center;
+        }
+
+        h1{
+            color:#2c3e50;
+        }
+
+        input[type="file"]{
+            margin:20px 0;
+        }
+
+        button{
+            padding:10px 20px;
+            background:#16a085;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        button:hover{
+            background:#13856b;
+        }
+
+        .result{
+            margin-top:30px;
+            padding:20px;
+            border-radius:10px;
+            background:#f9f9f9;
+        }
+
+        .original{
+            color:green;
+            font-size:24px;
+            font-weight:bold;
+        }
+
+        .duplicate{
+            color:red;
+            font-size:24px;
+            font-weight:bold;
+        }
+
+        .unknown{
+            color:orange;
+            font-size:24px;
+            font-weight:bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Original vs Duplicate Detector</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input type="file" name="image" required>
+
+        <br>
+
+        <button type="submit">
+            Detect Authenticity
+        </button>
+
+    </form>
+
+    {% if result %}
+
+    <div class="result">
+
+        <h2>Detection Result</h2>
+
+        <p>
+            <b>Component:</b>
+            {{ result.name }}
+        </p>
+
+        {% if "Original" in result.status %}
+
+            <p class="original">
+                {{ result.status }}
+            </p>
+
+        {% elif "Duplicate" in result.status %}
+
+            <p class="duplicate">
+                {{ result.status }}
+            </p>
+
+        {% else %}
+
+            <p class="unknown">
+                {{ result.status }}
+            </p>
+
+        {% endif %}
+
+        <p>
+            <b>Confidence:</b>
+            {{ result.confidence }}%
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

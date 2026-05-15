@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Component Detector</title>
+</head>
+<body>
+
+<h2>Upload Component Image</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="file" name="image" required>
+    <button type="submit">Detect</button>
+</form>
+
+{% if result %}
+    <h3>Detected: {{ result.name }}</h3>
+    <p><b>Description:</b> {{ result.description }}</p>
+    <p><b>Usage:</b> {{ result.usage }}</p>
+    <p><b>Working:</b> {{ result.working }}</p>
+{% endif %}
+
+</body>
+</html>

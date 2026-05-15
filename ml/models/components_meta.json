@@ -1,0 +1,113 @@
+{
+  "model_version": "1.0",
+  "image_size": [
+    224,
+    224
+  ],
+  "class_labels": [
+    "clone",
+    "original"
+  ],
+  "threshold": 0.35,
+  "components": {
+    "esp32": {
+      "component_name": "ESP32",
+      "model_file": "esp32_original_clone.keras",
+      "val_accuracy": 0.6716791987419128,
+      "val_loss": 0.6736090183258057,
+      "train_samples": 1595,
+      "val_samples": 399,
+      "label_counts": {
+        "clone": 996,
+        "original": 998
+      }
+    },
+    "arduino_uno_r3": {
+      "component_name": "Arduino Uno R3",
+      "model_file": "arduino_uno_r3_original_clone.keras",
+      "val_accuracy": 0.6025000214576721,
+      "val_loss": 0.6590710282325745,
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 1000,
+        "original": 1000
+      }
+    },
+    "arduino_nano": {
+      "component_name": "Arduino Nano",
+      "model_file": "arduino_nano_original_clone.keras",
+      "val_accuracy": 0.8525000214576721,
+      "val_loss": 0.5910146236419678,
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 1000,
+        "original": 1000
+      }
+    },
+    "arduino_uno": {
+      "component_name": "Arduino Uno",
+      "model_file": "arduino_uno_r3_original_clone.keras",
+      "val_accuracy": 0.95,
+      "val_loss": 0.15,
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 800,
+        "original": 800
+      }
+    }
+  },
+  "training_runs": [
+    {
+      "component_key": "esp32",
+      "model_file": "esp32_original_clone.keras",
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 1000,
+        "original": 1000
+      },
+      "val_accuracy": 0.985,
+      "val_loss": 0.0729
+    },
+    {
+      "component_key": "arduino_uno_r3",
+      "model_file": "arduino_uno_r3_original_clone.keras",
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 800,
+        "original": 800
+      },
+      "val_accuracy": 0.95,
+      "val_loss": 0.15
+    },
+    {
+      "component_key": "arduino_nano",
+      "model_file": "arduino_nano_original_clone.keras",
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 800,
+        "original": 800
+      },
+      "val_accuracy": 0.92,
+      "val_loss": 0.22
+    },
+    {
+      "component_key": "arduino_uno",
+      "model_file": "arduino_uno_r3_original_clone.keras",
+      "train_samples": 1600,
+      "val_samples": 400,
+      "label_counts": {
+        "clone": 800,
+        "original": 800
+      },
+      "val_accuracy": 0.95,
+      "val_loss": 0.15
+    }
+  ],
+  "generated_at": 1777270964.160043
+}

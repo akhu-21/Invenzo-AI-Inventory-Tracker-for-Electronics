@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Barcode Generator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand-block">
+      <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+      <h2>Barcode Generator</h2>
+    </div>
+    <div>
+      <button class="btn-navbar" onclick="window.location='centerdashboard.html'">Back to Dashboard</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="center-container">
+    <div class="section">
+      <h3>Create Barcode Draft</h3>
+      <p style="color:#cbd5e1; margin-bottom:14px;">Generate the barcode first, save the image if needed, then submit when the form is ready. Barcode generation alone does not write to the dataset.</p>
+      <div class="form-group">
+        <select id="targetCenter" class="form-input">
+          <option value="">Select Center</option>
+        </select>
+        <input type="text" id="sku" placeholder="SKU (optional)" class="form-input">
+        <input type="text" id="itemName" placeholder="Item Name" class="form-input">
+        <input type="number" id="price" placeholder="Price per Unit" class="form-input" min="0" step="0.01">
+        <select id="category" class="form-input">
+          <option value="">Select Category</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Supplies">Supplies</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="btn-primary" onclick="generateDraftBarcode()">Generate Barcode</button>
+        <button class="btn-secondary" onclick="saveBarcodeImage()">Save Image</button>
+        <button class="btn-primary" onclick="submitBarcodeDraft()">Submit to Dataset</button>
+      </div>
+      <div id="statusMsg" style="display:none; margin-top:12px; padding:10px; border-radius:8px;"></div>
+    </div>
+
+    <div class="section">
+      <h3>Generated Barcode</h3>
+      <div style="background:#fff; border-radius:12px; padding:24px; text-align:center;">
+        <svg id="barcodePreview"></svg>
+        <p id="barcodeText" style="margin-top:12px; color:#111827; font-weight:600;"></p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Camera / Image Scanner</h3>
+      <div class="form-group" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: center;">
+        <button class="btn-primary" onclick="startCameraScanner()">Start Camera</button>
+        <button class="btn-secondary" id="stopCameraBtn" onclick="stopCameraScanner()" style="display:none;">Stop Camera</button>
+        <button class="btn-secondary" onclick="document.getElementById('uploadBarcodeImage').click()">Upload from Device</button>
+        <input type="file" id="uploadBarcodeImage" accept="image/*" style="display:none;" onchange="handleBarcodeImageUpload(event)">
+      </div>
+      <div id="cameraStatus" style="margin-top:12px; color:#cbd5e1; font-size:14px;"></div>
+      <div id="scanner-container" style="display:none; margin-top:15px; background:#000; border-radius:12px; overflow:hidden;">
+        <div id="reader"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Barcode Catalog</h3>
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th>Barcode</th>
+            <th>SKU</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody id="catalogTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    let role = checkSession();
+    if (!role) {
+      window.location = 'index.html';
+    }
+
+    let cameraScanner = null;
+    let cameraRunning = false;
+    let currentBarcode = '';
+
+    const draftStorageKey = 'barcodeDrafts';
+    const syncKey = 'inventoryRefreshToken';
+    const syncChannelName = 'inventory-sync';
+    const syncChannel = 'BroadcastChannel' in window ? new BroadcastChannel(syncChannelName) : null;
+    const storedCenterId = parseInt(localStorage.getItem('centerID') || '', 10);
+
+    initializeTargetCenterSelection();
+    loadCatalog();
+
+    function initializeTargetCenterSelection() {
+      const selectEl = document.getElementById('targetCenter');
+      if (!selectEl) return;
+
+      if (!Number.isNaN(storedCenterId) && role === 'center') {
+        selectEl.value = String(storedCenterId);
+        selectEl.style.display = 'none';
+        return;
+      }
+
+      for (let i = 1; i <= 9; i += 1) {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = `${i} - ${getCenterName(i)}`;
+        selectEl.appendChild(option);
+      }
+
+      if (!Number.isNaN(storedCenterId)) {
+        selectEl.value = String(storedCenterId);
+      }
+    }
+
+    function setStatus(message, isError) {
+      const msg = document.getElementById('statusMsg');
+      msg.style.display = 'block';
+      msg.style.background = isError ? 'rgba(127,29,29,0.4)' : 'rgba(21,128,61,0.35)';
+      msg.style.color = isError ? '#fecaca' : '#bbf7d0';
+      msg.textContent = message;
+    }
+
+    function setCameraStatus(message, isError) {
+      const status = document.getElementById('cameraStatus');
+      status.style.color = isError ? '#fca5a5' : '#cbd5e1';
+      status.textContent = message;
+    }
+
+    function getDrafts() {
+      return JSON.parse(localStorage.getItem(draftStorageKey) || '{}');
+    }
+
+    function saveDrafts(drafts) {
+      localStorage.setItem(draftStorageKey, JSON.stringify(drafts));
+    }
+
+    function signalInventoryRefresh() {
+      const token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(syncKey, token);
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'inventory-refresh', token });
+      }
+    }
+
+    function currentFormData() {
+      return {
+        sku: document.getElementById('sku').value.trim(),
+        item_name: document.getElementById('itemName').value.trim(),
+        price: document.getElementById('price').value,
+        category: document.getElementById('category').value || 'Other',
+        barcode: currentBarcode
+      };
+    }
+
+    function generateLocalBarcodeValue() {
+      const timePart = Date.now().toString();
+      const randomPart = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+      return `${timePart}${randomPart}`;
+    }
+
+    function renderBarcode(barcode) {
+      JsBarcode('#barcodePreview', barcode, {
+        format: 'CODE128',
+        lineColor: '#111827',
+        width: 2,
+        height: 90,
+        displayValue: true,
+        fontSize: 14,
+        margin: 8
+      });
+
+      document.getElementById('barcodeText').textContent = `Barcode: ${barcode}`;
+    }
+
+    function generateDraftBarcode() {
+      const sku = document.getElementById('sku').value.trim();
+      const item_name = document.getElementById('itemName').value.trim();
+      const price = document.getElementById('price').value;
+      const category = document.getElementById('category').value || 'Other';
+
+      if (!item_name || price === '' || Number(price) < 0) {
+        setStatus('Item Name and valid Price are required.', true);
+        return;
+      }
+
+      currentBarcode = generateLocalBarcodeValue();
+      renderBarcode(currentBarcode);
+
+      const drafts = getDrafts();
+      drafts[currentBarcode] = {
+        sku,
+        item_name,
+        category,
+        price: Number(price),
+        barcode: currentBarcode,
+        createdAt: new Date().toISOString()
+      };
+      saveDrafts(drafts);
+
+      document.getElementById('barcodeValue')?.remove();
+      setStatus('Barcode draft generated. Save the image if needed, then submit when ready.', false);
+    }
+
+    function downloadSvg(filename, svgElement) {
+      const serializer = new XMLSerializer();
+      const svgText = serializer.serializeToString(svgElement);
+      const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveBarcodeImage() {
+      if (!currentBarcode) {
+        setStatus('Generate a barcode first.', true);
+        return;
+      }
+
+      const svg = document.getElementById('barcodePreview');
+      downloadSvg(`barcode-${currentBarcode}.svg`, svg);
+      setStatus('Barcode image downloaded. You can now upload it later or submit the draft.', false);
+    }
+
+    async function submitBarcodeDraft() {
+      if (!currentBarcode) {
+        setStatus('Generate a barcode first.', true);
+        return;
+      }
+
+      const data = currentFormData();
+
+      if (!data.item_name || data.price === '' || Number(data.price) < 0) {
+        setStatus('Item Name and valid Price are required before submitting.', true);
+        return;
+      }
+
+      const selectedCenter = parseInt(document.getElementById('targetCenter')?.value || '', 10);
+      const centerId = !Number.isNaN(storedCenterId)
+        ? storedCenterId
+        : (!Number.isNaN(selectedCenter) ? selectedCenter : NaN);
+
+      if (Number.isNaN(centerId)) {
+        setStatus('Select a center so this item appears in inventory dashboards.', true);
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/barcodes/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sku: data.sku,
+            barcode: currentBarcode,
+            item_name: data.item_name,
+            category: data.category,
+            price: Number(data.price)
+          })
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          setStatus(payload.error || 'Failed to submit barcode.', true);
+          return;
+        }
+
+        const drafts = getDrafts();
+        delete drafts[currentBarcode];
+        saveDrafts(drafts);
+
+        if (typeof addInventoryItem === 'function') {
+          const existingItems = getInventoryForCenter(centerId);
+          const existingItem = existingItems.find(item => item.sku === data.sku || item.sku === currentBarcode || item.name === data.item_name);
+
+          if (existingItem) {
+            updateInventoryItem(
+              centerId,
+              existingItem.id,
+              data.sku || currentBarcode,
+              data.item_name,
+              existingItem.quantity + 1,
+              Number(data.price),
+              data.category
+            );
+
+            if (typeof persistAddedInventoryToIotDataset === 'function') {
+              persistAddedInventoryToIotDataset(centerId, {
+                sku: data.sku || currentBarcode,
+                name: data.item_name,
+                category: data.category,
+                quantity: 1,
+                price: Number(data.price),
+                dateAdded: new Date().toISOString().slice(0, 10)
+              });
+            }
+          } else {
+            addInventoryItem(
+              centerId,
+              data.sku || currentBarcode,
+              data.item_name,
+              1,
+              Number(data.price),
+              data.category
+            );
+          }
+
+          if (typeof loadInventory === 'function') {
+            loadInventory();
+          }
+          if (typeof updateSummary === 'function') {
+            updateSummary();
+          }
+          if (typeof renderCharts === 'function') {
+            renderCharts();
+          }
+        }
+
+        signalInventoryRefresh();
+
+        setStatus('Barcode submitted to dataset successfully.', false);
+        loadCatalog();
+      } catch (err) {
+        console.error(err);
+        setStatus('Request failed. Ensure server is running.', true);
+      }
+    }
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch('/api/barcodes');
+        const rows = await response.json();
+        const table = document.getElementById('catalogTable');
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          table.innerHTML = "<tr><td colspan='6' style='text-align:center; padding:20px;'>No barcode items yet.</td></tr>";
+          return;
+        }
+
+        table.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.barcode}</td>
+            <td>${r.sku || '-'}</td>
+            <td>${r.item_name}</td>
+            <td>${r.category || 'Other'}</td>
+            <td>₹${Number(r.price).toFixed(2)}</td>
+            <td>${new Date(r.created_at).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function populateFormFromBarcode(code) {
+      const normalizedCode = String(code || '').trim();
+      if (!normalizedCode) {
+        return;
+      }
+
+      currentBarcode = normalizedCode;
+      renderBarcode(currentBarcode);
+
+      const drafts = getDrafts();
+      if (drafts[normalizedCode]) {
+        const draft = drafts[normalizedCode];
+        document.getElementById('sku').value = draft.sku || '';
+        document.getElementById('itemName').value = draft.item_name || '';
+        document.getElementById('price').value = draft.price ?? '';
+        document.getElementById('category').value = draft.category || 'Other';
+        setStatus('Draft loaded from this browser.', false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/barcodes/${encodeURIComponent(normalizedCode)}`);
+        if (!response.ok) {
+          document.getElementById('sku').value = normalizedCode;
+          setStatus('Barcode found, but no saved catalog record exists yet. Fill the remaining fields and submit.', false);
+          return;
+        }
+
+        const item = await response.json();
+        document.getElementById('sku').value = item.sku || '';
+        document.getElementById('itemName').value = item.item_name || '';
+        document.getElementById('price').value = item.price ?? '';
+        document.getElementById('category').value = item.category || 'Other';
+        setStatus('Barcode matched to saved catalog item.', false);
+      } catch (err) {
+        console.error(err);
+        document.getElementById('sku').value = normalizedCode;
+        setStatus('Barcode loaded into the form. Fill the remaining fields and submit.', false);
+      }
+    }
+
+    async function startCameraScanner() {
+      if (cameraRunning) {
+        return;
+      }
+
+      if (typeof Html5Qrcode === 'undefined') {
+        setCameraStatus('Scanner library failed to load. Refresh the page and try again.', true);
+        return;
+      }
+
+      const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const isSecurePage = window.isSecureContext || isLocalhost;
+      if (!isSecurePage) {
+        setCameraStatus('Camera access requires localhost or https.', true);
+        return;
+      }
+
+      if (!cameraScanner) {
+        cameraScanner = new Html5Qrcode('reader');
+      }
+
+      document.getElementById('scanner-container').style.display = 'block';
+      document.getElementById('stopCameraBtn').style.display = 'inline-block';
+      setCameraStatus('Opening camera...', false);
+
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (!devices || devices.length === 0) {
+          setCameraStatus('No camera found on this device.', true);
+          return;
+        }
+
+        const backCamera = devices.find(device => {
+          const label = (device.label || '').toLowerCase();
+          return label.includes('back') || label.includes('environment');
+        });
+
+        const cameraId = (backCamera || devices[0]).id;
+        const scanConfig = {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          formatsToSupport: typeof Html5QrcodeSupportedFormats !== 'undefined'
+            ? [
+                Html5QrcodeSupportedFormats.CODE_128,
+                Html5QrcodeSupportedFormats.CODE_39,
+                Html5QrcodeSupportedFormats.CODE_93,
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.ITF,
+                Html5QrcodeSupportedFormats.QR_CODE
+              ]
+            : undefined
+        };
+
+        const startCandidates = [
+          cameraId,
+          { deviceId: { exact: cameraId } },
+          { facingMode: { exact: 'environment' } },
+          { facingMode: 'environment' },
+          { facingMode: 'user' }
+        ];
+
+        let started = false;
+        let lastError = null;
+        for (const candidate of startCandidates) {
+          try {
+            await cameraScanner.start(
+              candidate,
+              scanConfig,
+              async (decodedText) => {
+                await populateFormFromBarcode(decodedText);
+                stopCameraScanner();
+              },
+              () => {}
+            );
+            started = true;
+            break;
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        if (!started) {
+          throw lastError || new Error('Unable to start scanner');
+        }
+
+        cameraRunning = true;
+        setCameraStatus('Point the camera at the barcode.', false);
+      } catch (err) {
+        console.error('Camera start failed:', err);
+        setCameraStatus(`Camera initialization failed: ${err.message || err.name || 'unknown error'}`, true);
+        document.getElementById('scanner-container').style.display = 'none';
+        document.getElementById('stopCameraBtn').style.display = 'none';
+      }
+    }
+
+    async function stopCameraScanner() {
+      if (cameraScanner && cameraRunning) {
+        try {
+          await cameraScanner.stop();
+        } catch (err) {
+          console.error('Failed to stop camera:', err);
+        }
+      }
+
+      cameraRunning = false;
+      document.getElementById('scanner-container').style.display = 'none';
+      document.getElementById('stopCameraBtn').style.display = 'none';
+      setCameraStatus('Camera stopped.', false);
+    }
+
+    async function handleBarcodeImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        return;
+      }
+
+      if (!cameraScanner) {
+        cameraScanner = new Html5Qrcode('reader');
+      }
+
+      try {
+        document.getElementById('scanner-container').style.display = 'block';
+        document.getElementById('stopCameraBtn').style.display = 'none';
+        setCameraStatus('Reading uploaded image...', false);
+
+        const decodedText = await cameraScanner.scanFile(file, true);
+        await populateFormFromBarcode(decodedText);
+        setCameraStatus('Barcode image decoded successfully.', false);
+      } catch (err) {
+        console.error('Image scan failed:', err);
+        setCameraStatus('Could not decode the uploaded image. Make sure it is a clear barcode image.', true);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    window.addEventListener('beforeunload', function() {
+      if (syncChannel) {
+        syncChannel.close();
+      }
+    });
+  </script>
+</body>
+</html>

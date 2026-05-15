@@ -1,0 +1,9 @@
+add AI Chatbot Assistant
+
+Inside dashboard:
+
+Ask:
+
+Which item sells most?
+Which center wastes items?
+Show top expensive products.

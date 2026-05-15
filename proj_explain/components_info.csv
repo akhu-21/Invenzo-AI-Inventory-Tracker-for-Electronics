@@ -1,0 +1,30 @@
+component,description,usage,working,example
+arduino uno,Arduino UNO is the most popular microcontroller for IoT beginners.,IoT projects and robotics.,Executes user code and controls external devices.,Arduino Uno in IoT project
+esp32,ESP32 is a powerful microcontroller with WiFi and Bluetooth.,IoT systems with wireless connectivity.,Processes data and communicates wirelessly.,Esp32 in IoT project
+raspberry pi pico,RPi Pico is a low-cost microcontroller for embedded systems.,Compact IoT and embedded projects.,Runs MicroPython and controls peripherals.,Raspberry Pi Pico in IoT project
+temperature sensor,Measures ambient temperature accurately.,Climate monitoring and HVAC systems.,Converts temperature to electrical signal.,Temperature Sensor in IoT project
+humidity sensor,Detects moisture levels in air.,Weather monitoring and greenhouse control.,Provides humidity percentage reading.,Humidity Sensor in IoT project
+pir sensor,Detects infrared heat from moving objects.,Security alarms and motion-activated lights.,Triggers on movement detection.,Pir Sensor in IoT project
+ultrasonic sensor,Measures distance using sound waves.,Obstacle detection and parking systems.,Calculates distance from echo time.,Ultrasonic Sensor in IoT project
+soil moisture sensor,Measures water content in soil.,Agricultural automation and plant care.,Detects soil dryness for irrigation.,Soil Moisture Sensor in IoT project
+ir sensor,Detects infrared light and objects.,Line following and obstacle avoidance.,Recognizes surfaces and movement.,Ir Sensor in IoT project
+gas sensor,Detects harmful gases in air.,Safety alarms and air quality monitoring.,Measures gas concentration levels.,Gas Sensor in IoT project
+led,Light emitting diode for visual indication.,Status indicators and lighting projects.,Emits light when current flows.,Led in IoT project
+buzzer,Audio alarm device for alerts.,Alarm systems and notification.,Produces sound alerts and alarms.,Buzzer in IoT project
+servo motor,Provides precise angular control.,"Robotic arms, door locks, and automation.",Rotates to specific angles on demand.,Servo Motor in IoT project
+dc motor,Provides continuous rotation.,"Wheels, propellers, and mechanical movement.",Converts electrical energy to rotation.,Dc Motor in IoT project
+relay module,Electronic switch for high power circuits.,"Controlling pumps, fans, and lights.",Switches circuits on/off remotely.,Relay Module in IoT project
+wifi module,Enables wireless internet connectivity.,IoT applications and cloud integration.,Transmits data over WiFi networks.,Wifi Module in IoT project
+bluetooth module,Enables wireless mobile device connection.,Mobile app control and communication.,Connects to phones and tablets.,Bluetooth Module in IoT project
+gsm module,Enables cellular communication.,Remote monitoring and alerts via SMS.,Sends and receives text messages.,Gsm Module in IoT project
+gps module,Provides location coordinates.,Vehicle tracking and navigation.,Determines latitude and longitude.,Gps Module in IoT project
+lcd display,Displays text and simple graphics.,Information display and user interface.,Shows data on liquid crystal screen.,Lcd Display in IoT project
+oled display,High contrast organic LED display.,Advanced visualization and graphics.,Displays images with high brightness.,Oled Display in IoT project
+7-segment display,Shows numeric values.,Counter and sensor readout display.,Displays single digit numbers.,7-Segment Display in IoT project
+sd card module,Stores large amounts of data.,Data logging and multimedia storage.,Reads and writes to SD cards.,Sd Card Module in IoT project
+camera module,Captures images and video.,Security and surveillance systems.,Records visual information.,Camera Module in IoT project
+barcode scanner,Reads product barcodes.,Inventory and retail systems.,Decodes barcode information.,Barcode Scanner in IoT project
+breadboard,Prototyping board for circuit building.,Circuit testing and rapid development.,Allows solderless connections.,Breadboard in IoT project
+jumper wire,Connects components on breadboard.,Signal and power distribution.,Transfers electrical signals.,Jumper Wire in IoT project
+resistor,Limits electrical current flow.,Current limiting and voltage division.,Reduces voltage and current.,Resistor in IoT project
+capacitor,Stores electrical charge.,Power smoothing and filtering.,Stabilizes power supply voltage.,Capacitor in IoT project

@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inventory System – Login</title>
+  <link rel="icon" type="image/png" href="SKILLLAB.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --teal-dark: #0d2f2f;
+      --teal-mid: #134040;
+      --teal-accent: #1a5f5f;
+      --teal-light: #2a8a8a;
+      --white: #ffffff;
+      --off-white: #f3f4f6;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --error: #dc2626;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(59, 111, 212, 0.18), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(108, 99, 255, 0.14), transparent 32%),
+        linear-gradient(180deg, #061126 0%, #08162f 50%, #0b1733 100%);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 1000px;
+      max-width: 100%;
+      min-height: 640px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.13), 0 4px 16px rgba(0, 0, 0, 0.07);
+    }
+
+    /* ── LEFT ── */
+    .panel-left {
+      background: linear-gradient(180deg, rgba(212, 214, 221, 0.98) 0%, rgba(169, 197, 240, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 48px 52px 40px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 52px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--teal-dark);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .form-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .form-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .login-type-selection,
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: -2px;
+    }
+
+    .btn-large {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .btn-large .type-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--teal-dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn-large:hover {
+      border-color: var(--teal-light);
+      background: #f0fafa;
+      box-shadow: 0 2px 8px rgba(26, 95, 95, 0.12);
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field {
+      position: relative;
+    }
+
+    .field input {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      padding: 0 16px 0 42px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .field input::placeholder {
+      color: #c0c8d0;
+    }
+
+    .field input:focus {
+      border-color: var(--teal-dark);
+      box-shadow: 0 0 0 3px rgba(13, 47, 47, 0.08);
+    }
+
+    .field .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #c0c8d0;
+      font-size: 14px;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    .field:focus-within .icon {
+      color: var(--teal-dark);
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: none;
+      background: var(--teal-dark);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 4px;
+    }
+
+    .btn-login:hover {
+      background: var(--teal-accent);
+      box-shadow: 0 4px 16px rgba(13, 47, 47, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-back {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-back:hover {
+      border-color: #aab;
+      color: var(--text);
+    }
+
+    .btn-home {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--teal-dark);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-home:hover {
+      opacity: 0.65;
+    }
+
+    .error-message {
+      color: var(--error);
+      font-size: 12px;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .meta-note {
+      margin-top: 32px;
+      font-size: 12px;
+      color: #c0c8d0;
+      text-align: center;
+    }
+
+    /* ── RIGHT ── */
+    .panel-right {
+      background: #060d1f;
+      background-image:
+        radial-gradient(ellipse 90% 70% at 80% 10%, rgba(37, 81, 163, 0.32) 0%, transparent 68%),
+        radial-gradient(ellipse 70% 60% at 10% 85%, rgba(108, 99, 255, 0.18) 0%, transparent 68%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 44px;
+      padding: 52px 48px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* subtle dot grid */
+    .panel-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .right-header {
+      position: relative;
+      z-index: 2;
+    }
+
+    .right-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .right-eyebrow::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .right-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .right-title em {
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .right-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    /* ── Role cards ── */
+    .role-cards {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .role-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .role-card:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .role-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .role-icon.master {
+      background: rgba(196, 163, 90, 0.2);
+      color: #dfc07e;
+    }
+
+    .role-icon.center {
+      background: rgba(59, 111, 212, 0.22);
+      color: #7aa9f0;
+    }
+
+    .role-icon.student {
+      background: rgba(130, 100, 220, 0.2);
+      color: #c0aaff;
+    }
+
+    .role-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .role-desc {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.5;
+    }
+
+    /* ── Stat strip ── */
+    .stat-strip {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-item:not(:last-child) {
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+
+    /* ══════════════════════════════
+       KEYFRAMES
+    ══════════════════════════════ */
+    @keyframes shellIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideRight {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes logoPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-15deg);
+      }
+
+      70% {
+        transform: scale(1.12) rotate(4deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes float1 {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-22px) scale(1.06);
+      }
+    }
+
+    @keyframes float2 {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(16px) scale(0.94);
+      }
+    }
+
+    @keyframes float3 {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      50% {
+        transform: translateX(14px);
+      }
+    }
+
+    @keyframes rotateSlow {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes dotPulse {
+
+      0%,
+      100% {
+        opacity: 0.07;
+      }
+
+      50% {
+        opacity: 0.15;
+      }
+    }
+
+    @keyframes ringPulse {
+
+      0%,
+      100% {
+        opacity: 0;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.14);
+      }
+    }
+
+    @keyframes inputShake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      20% {
+        transform: translateX(-5px)
+      }
+
+      40% {
+        transform: translateX(5px)
+      }
+
+      60% {
+        transform: translateX(-3px)
+      }
+
+      80% {
+        transform: translateX(3px)
+      }
+    }
+
+    /* ── Page entrance ── */
+    .fade-in {
+      animation: shellIn 0.7s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .fade-out {
+      animation: fadeOut 0.35s ease-in forwards;
+    }
+
+    /* ── Left panel stagger ── */
+    .brand {
+      animation: slideUp 0.6s 0.12s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .form-heading {
+      animation: slideUp 0.6s 0.24s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .form-sub {
+      animation: slideUp 0.55s 0.32s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    #loginTypeSelection .type-label {
+      animation: slideUp 0.5s 0.40s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    #loginTypeSelection .btn-large:nth-child(2) {
+      animation: slideUp 0.5s 0.48s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    #loginTypeSelection .btn-large:nth-child(3) {
+      animation: slideUp 0.5s 0.56s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    #loginTypeSelection .btn-large:nth-child(4) {
+      animation: slideUp 0.5s 0.64s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .meta-note {
+      animation: slideUp 0.5s 0.72s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    /* brand logo pop */
+    .brand-logo {
+      animation: logoPop 0.65s cubic-bezier(.34, 1.56, .64, 1) 0.08s both;
+    }
+
+    /* ── Right panel stagger ── */
+    .right-eyebrow {
+      animation: slideRight 0.6s 0.28s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .right-title {
+      animation: slideRight 0.6s 0.38s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .role-cards .role-card:nth-child(1) {
+      animation: slideRight 0.55s 0.48s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .role-cards .role-card:nth-child(2) {
+      animation: slideRight 0.55s 0.58s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .role-cards .role-card:nth-child(3) {
+      animation: slideRight 0.55s 0.68s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    /* ── Floating orbs ── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(55px);
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(42, 138, 138, 0.38) 0%, transparent 70%);
+      top: -70px;
+      right: -70px;
+      animation: float1 7s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 190px;
+      height: 190px;
+      background: radial-gradient(circle, rgba(196, 163, 90, 0.16) 0%, transparent 70%);
+      bottom: 60px;
+      left: -50px;
+      animation: float2 9s ease-in-out infinite 1s;
+    }
+
+    .orb-3 {
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 70%);
+      top: 48%;
+      right: 24px;
+      animation: float3 6s ease-in-out infinite 0.5s;
+    }
+
+    /* ── Animated dot grid ── */
+    .panel-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      animation: dotPulse 4s ease-in-out infinite;
+    }
+
+    /* ── Rotating decorative rings ── */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ring-1 {
+      width: 300px;
+      height: 300px;
+      top: -110px;
+      right: -90px;
+      animation: rotateSlow 28s linear infinite;
+    }
+
+    .ring-2 {
+      width: 180px;
+      height: 180px;
+      bottom: -55px;
+      left: -55px;
+      animation: rotateSlow 20s linear infinite reverse;
+    }
+
+    /* ── Brand logo pulse ring + hover spin ── */
+    .brand-logo {
+      position: relative;
+      transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .brand-logo::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 10px;
+      border: 2px solid rgba(13, 47, 47, 0.3);
+      animation: ringPulse 2.8s ease-in-out infinite;
+    }
+
+    .brand:hover .brand-logo {
+      transform: rotate(14deg) scale(1.1);
+    }
+
+    /* ── Role card hover lift ── */
+    .role-card {
+      transition: background 0.25s, border-color 0.25s, transform 0.3s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.3s;
+    }
+
+    .role-card:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-4px) translateX(2px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .role-icon {
+      transition: transform 0.35s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .role-card:hover .role-icon {
+      transform: rotate(-10deg) scale(1.2);
+    }
+
+    /* ── Btn-large shimmer sweep ── */
+    .btn-large {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-large::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      transition: left 0.5s ease;
+      pointer-events: none;
+    }
+
+    .btn-large:hover::after {
+      left: 150%;
+    }
+
+    .btn-large:active {
+      transform: scale(0.97);
+      transition: transform 0.1s;
+    }
+
+    /* ── Sign-in button sweep + press ── */
+    .btn-login {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.08);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+
+    .btn-login:hover::after {
+      transform: scaleX(1);
+    }
+
+    .btn-login:active {
+      transform: scale(0.98);
+      transition: transform 0.1s;
+    }
+
+    /* ── Input focus lift ── */
+    .field input {
+      transition: border-color 0.2s, box-shadow 0.25s, transform 0.2s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .field input:focus {
+      transform: translateY(-1px);
+    }
+
+    /* ── Back button hover slide ── */
+    .btn-back {
+      transition: all 0.2s, transform 0.25s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .btn-back:hover {
+      transform: translateX(-3px);
+    }
+
+    /* ── Error shake (JS-triggered via class) ── */
+    .shake {
+      animation: inputShake 0.4s ease both;
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-right {
+        display: none;
+      }
+
+      .panel-left {
+        padding: 40px 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell fade-in">
+
+    <!-- LEFT: Form Panel -->
+    <div class="panel-left">
+        <div class="brand">
+        <div class="brand-logo"><i class="fas fa-box-archive"></i></div>
+        <span class="brand-name">Invenzo</span>
+      </div>
+      <div class="form-area">
+        <h1 class="form-heading" id="formHeading">Welcome Back!</h1>
+        <p class="form-sub" id="pageSubtitle">Sign in to access your dashboard and continue managing your inventory.</p>
+
+        <div id="loginTypeSelection" class="login-type-selection">
+          <span class="type-label">Select access type</span>
+          <button class="btn-large" onclick="transitionTo('master')">
+            <span class="type-icon"><i class="fas fa-shield-halved"></i></span>Master Login
+          </button>
+          <button class="btn-large" onclick="transitionTo('center')">
+            <span class="type-icon"><i class="fas fa-building"></i></span>Center Login
+          </button>
+          <button class="btn-large transition-link" data-href="studentdashboard.html">
+            <span class="type-icon"><i class="fas fa-graduation-cap"></i></span>Student Login
+          </button>
+        </div>
+
+        <div id="masterLoginForm" class="login-form" style="display:none;">
+          <div>
+            <div class="field-label">Username</div>
+            <div class="field">
+              <span class="icon"><i class="fas fa-user"></i></span>
+              <input type="text" id="masterUsername" placeholder="Enter your username"
+                onkeypress="handleEnter(event, 'master')">
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Password</div>
+            <div class="field">
+              <span class="icon"><i class="fas fa-lock"></i></span>
+              <input type="password" id="masterPassword" placeholder="Enter your password"
+                onkeypress="handleEnter(event, 'master')">
+            </div>
+          </div>
+          <button class="btn-login" onclick="masterLogin()">Sign In</button>
+          <div class="divider">or</div>
+          <button class="btn-back" onclick="goBackWithTransition()"><i class="fas fa-arrow-left"
+              style="font-size:12px;"></i> Back to options</button>
+          <p id="masterError" class="error-message"></p>
+          <a href="#" class="btn-home" onclick="goBackWithTransition()">Back to home</a>
+        </div>
+
+        <div id="centerLoginForm" class="login-form" style="display:none;">
+          <div>
+            <div class="field-label">Username</div>
+            <div class="field">
+              <span class="icon"><i class="fas fa-building"></i></span>
+              <input type="text" id="centerUsername" placeholder="Enter your username"
+                onkeypress="handleEnter(event, 'center')">
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Password</div>
+            <div class="field">
+              <span class="icon"><i class="fas fa-lock"></i></span>
+              <input type="password" id="centerPassword" placeholder="Enter your password"
+                onkeypress="handleEnter(event, 'center')">
+            </div>
+          </div>
+          <button class="btn-login" onclick="centerLogin()">Sign In</button>
+          <div class="divider">or</div>
+          <button class="btn-back" onclick="goBackWithTransition()"><i class="fas fa-arrow-left"
+              style="font-size:12px;"></i> Back to options</button>
+          <p id="centerError" class="error-message"></p>
+          <a href="#" class="btn-home" onclick="goBackWithTransition()">Back to home</a>
+        </div>
+
+        <p class="meta-note">Software by Invenzo</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: Brand Panel -->
+    <div class="panel-right">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+
+      <div class="right-header">
+        <div class="right-eyebrow">Inventory Management System</div>
+        <h2 class="right-title">One platform,<br><em>three dashboards.</em></h2>
+      </div>
+
+      <div class="role-cards">
+        <div class="role-card">
+          <div class="role-icon master"><i class="fas fa-shield-halved"></i></div>
+          <div class="role-info">
+            <div class="role-name">Master</div>
+            <div class="role-desc">Manage center accounts, user access, and the overall system from one admin panel.</div>
+          </div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon center"><i class="fas fa-building"></i></div>
+          <div class="role-info">
+            <div class="role-name">Center</div>
+            <div class="role-desc">Handle branch inventory, approve student requests, and manage library items and stock.
+            </div>
+          </div>
+        </div>
+        <div class="role-card">
+          <div class="role-icon student"><i class="fas fa-graduation-cap"></i></div>
+          <div class="role-info">
+            <div class="role-name">Student</div>
+            <div class="role-desc">Search components, detect items by image, view issued items, and send requests from one dashboard.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.querySelectorAll('.transition-link').forEach(link => {
+      link.addEventListener('click', e => {
+        const href = link.getAttribute('data-href');
+        if (href) {
+          e.preventDefault();
+          document.querySelector('.shell').classList.add('fade-out');
+          setTimeout(() => { window.location.href = href; }, 400);
+        }
+      });
+    });
+
+    function transitionTo(type) {
+      const fa = document.querySelector('.form-area');
+      fa.style.transition = 'opacity 0.22s, transform 0.22s';
+      fa.style.opacity = '0'; fa.style.transform = 'translateY(-8px)';
+      setTimeout(() => {
+        if (type === 'master') {
+          showMasterLogin();
+          document.getElementById('formHeading').textContent = 'Master Login';
+          document.getElementById('pageSubtitle').textContent = 'Enter your master credentials to continue.';
+        } else if (type === 'center') {
+          showCenterLogin();
+          document.getElementById('formHeading').textContent = 'Center Login';
+          document.getElementById('pageSubtitle').textContent = 'Enter your center credentials to continue.';
+        }
+        fa.style.opacity = '1'; fa.style.transform = 'translateY(0)';
+      }, 220);
+    }
+
+    function goBackWithTransition() {
+      const fa = document.querySelector('.form-area');
+      fa.style.transition = 'opacity 0.22s, transform 0.22s';
+      fa.style.opacity = '0'; fa.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        goBack();
+        document.getElementById('formHeading').textContent = 'Welcome Back!';
+        document.getElementById('pageSubtitle').textContent = 'Sign in to access your dashboard and continue managing your inventory.';
+        fa.style.opacity = '1'; fa.style.transform = 'translateY(0)';
+      }, 220);
+    }
+  </script>
+</body>
+
+</html>

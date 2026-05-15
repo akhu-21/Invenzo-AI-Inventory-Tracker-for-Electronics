@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project Recommendation</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        h2 {
+            color: #2c3e50;
+        }
+
+        h3 {
+            color: #16a085;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Enter Your Project</h2>
+
+<form method="POST">
+    <input type="text" name="project" placeholder="Enter project name" required>
+    <button type="submit">Get Components</button>
+</form>
+
+<hr>
+
+<!-- ✅ Project Title -->
+{% if project_title %}
+    <h2>{{ project_title }}</h2>
+{% endif %}
+
+<!-- ✅ Project Description -->
+{% if project_desc %}
+    <p>{{ project_desc }}</p>
+{% endif %}
+
+<!-- ✅ Components + Explanation -->
+{% if components %}
+    <h3>Components & Explanation:</h3>
+
+    {% for item in components %}
+        <div class="card">
+            <h4>{{ item.component }}</h4>
+            <p><b>Role:</b> {{ item.role }}</p>
+        </div>
+    {% endfor %}
+{% endif %}
+
+</body>
+</html>

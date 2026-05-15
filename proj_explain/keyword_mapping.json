@@ -1,0 +1,984 @@
+{
+  "smart": [
+    "smart irrigation system",
+    "smart light control",
+    "smart fan system",
+    "smart power outlet",
+    "smart shelf",
+    "smart meter",
+    "smart exam hall",
+    "smart pressure servo motor",
+    "smart ph pump",
+    "smart pir dc motor",
+    "smart ir relay module",
+    "smart soil temperature led",
+    "smart soil moisture buzzer",
+    "smart water level led",
+    "smart ph relay module",
+    "smart heart rate buzzer"
+  ],
+  "irrigation": [
+    "smart irrigation system"
+  ],
+  "system": [
+    "smart irrigation system",
+    "crop monitoring system",
+    "farm security system",
+    "soil analysis system",
+    "security camera system",
+    "fire alarm system",
+    "panic button system",
+    "smart fan system",
+    "elderly care system",
+    "anti-theft system"
+  ],
+  "automated": [
+    "automated plant watering",
+    "automated door lock",
+    "automated color led",
+    "automated soil moisture pump",
+    "automated water level pump",
+    "automated ultrasonic buzzer",
+    "automated soil moisture led",
+    "automated flame buzzer",
+    "automated ultrasonic pump",
+    "automated water quality relay module",
+    "automated air quality servo motor",
+    "automated fingerprint dc motor",
+    "automated air quality pump",
+    "automated flame relay module",
+    "automated flame servo motor"
+  ],
+  "plant": [
+    "automated plant watering",
+    "temperature monitoring plant"
+  ],
+  "watering": [
+    "automated plant watering"
+  ],
+  "crop": [
+    "crop monitoring system"
+  ],
+  "monitoring": [
+    "crop monitoring system",
+    "factory machine monitoring",
+    "temperature monitoring plant",
+    "patient monitoring",
+    "fuel monitoring"
+  ],
+  "farm": [
+    "farm security system"
+  ],
+  "security": [
+    "farm security system",
+    "security camera system",
+    "campus security"
+  ],
+  "livestock": [
+    "livestock tracking"
+  ],
+  "tracking": [
+    "livestock tracking",
+    "conveyor belt tracking",
+    "vehicle tracking"
+  ],
+  "greenhouse": [
+    "greenhouse automation"
+  ],
+  "automation": [
+    "greenhouse automation",
+    "window blind automation"
+  ],
+  "soil": [
+    "soil analysis system",
+    "soil erosion monitor",
+    "remote soil temperature dc motor",
+    "autonomous soil temperature buzzer",
+    "automated soil moisture pump",
+    "smart soil temperature led",
+    "advanced soil moisture buzzer",
+    "connected soil moisture servo motor",
+    "automated soil moisture led",
+    "smart soil moisture buzzer",
+    "networked soil temperature buzzer",
+    "connected soil temperature led"
+  ],
+  "analysis": [
+    "soil analysis system"
+  ],
+  "weather": [
+    "weather prediction",
+    "weather station"
+  ],
+  "prediction": [
+    "weather prediction"
+  ],
+  "motion": [
+    "motion detection alarm",
+    "wireless motion led",
+    "iot motion led",
+    "autonomous motion pump",
+    "advanced motion dc motor"
+  ],
+  "detection": [
+    "motion detection alarm",
+    "intruder detection",
+    "fall detection",
+    "flood detection",
+    "landslide detection"
+  ],
+  "alarm": [
+    "motion detection alarm",
+    "perimeter fence alarm",
+    "fire alarm system",
+    "wheelchair alarm",
+    "drowsy driver alarm"
+  ],
+  "door/window": [
+    "door/window sensor"
+  ],
+  "sensor": [
+    "door/window sensor"
+  ],
+  "camera": [
+    "security camera system"
+  ],
+  "perimeter": [
+    "perimeter fence alarm"
+  ],
+  "fence": [
+    "perimeter fence alarm"
+  ],
+  "intruder": [
+    "intruder detection"
+  ],
+  "fire": [
+    "fire alarm system"
+  ],
+  "glass": [
+    "glass break detector"
+  ],
+  "break": [
+    "glass break detector"
+  ],
+  "detector": [
+    "glass break detector",
+    "parking space detector"
+  ],
+  "panic": [
+    "panic button system"
+  ],
+  "button": [
+    "panic button system"
+  ],
+  "light": [
+    "smart light control",
+    "traffic light control",
+    "connected light buzzer",
+    "iot light led",
+    "intelligent light servo motor"
+  ],
+  "control": [
+    "smart light control",
+    "temperature control",
+    "kitchen exhaust control",
+    "traffic light control"
+  ],
+  "door": [
+    "automated door lock"
+  ],
+  "lock": [
+    "automated door lock"
+  ],
+  "temperature": [
+    "temperature control",
+    "temperature monitoring plant",
+    "temperature vest",
+    "remote soil temperature dc motor",
+    "autonomous soil temperature buzzer",
+    "smart soil temperature led",
+    "iot temperature relay module",
+    "networked soil temperature buzzer",
+    "connected soil temperature led"
+  ],
+  "fan": [
+    "smart fan system"
+  ],
+  "window": [
+    "window blind automation"
+  ],
+  "blind": [
+    "window blind automation"
+  ],
+  "power": [
+    "smart power outlet",
+    "power factor correction"
+  ],
+  "outlet": [
+    "smart power outlet"
+  ],
+  "bathroom": [
+    "bathroom ventilation"
+  ],
+  "ventilation": [
+    "bathroom ventilation"
+  ],
+  "kitchen": [
+    "kitchen exhaust control"
+  ],
+  "exhaust": [
+    "kitchen exhaust control"
+  ],
+  "factory": [
+    "factory machine monitoring"
+  ],
+  "machine": [
+    "factory machine monitoring"
+  ],
+  "industrial": [
+    "industrial safety"
+  ],
+  "safety": [
+    "industrial safety",
+    "worker safety gear",
+    "student safety alert"
+  ],
+  "conveyor": [
+    "conveyor belt tracking"
+  ],
+  "belt": [
+    "conveyor belt tracking"
+  ],
+  "warehouse": [
+    "warehouse inventory",
+    "warehouse robot"
+  ],
+  "inventory": [
+    "warehouse inventory",
+    "inventory management"
+  ],
+  "quality": [
+    "quality inspection",
+    "air quality monitor",
+    "water quality monitor",
+    "connected air quality buzzer",
+    "remote air quality servo motor",
+    "networked water quality pump",
+    "remote air quality relay module",
+    "automated water quality relay module",
+    "wireless air quality dc motor",
+    "automated air quality servo motor",
+    "remote air quality dc motor",
+    "automated air quality pump"
+  ],
+  "inspection": [
+    "quality inspection"
+  ],
+  "worker": [
+    "worker safety gear"
+  ],
+  "gear": [
+    "worker safety gear"
+  ],
+  "equipment": [
+    "equipment maintenance alert",
+    "lab equipment monitor"
+  ],
+  "maintenance": [
+    "equipment maintenance alert"
+  ],
+  "alert": [
+    "equipment maintenance alert",
+    "tsunami alert",
+    "product expiry alert",
+    "student safety alert"
+  ],
+  "patient": [
+    "patient monitoring"
+  ],
+  "medicine": [
+    "medicine reminder"
+  ],
+  "reminder": [
+    "medicine reminder"
+  ],
+  "fall": [
+    "fall detection"
+  ],
+  "wheelchair": [
+    "wheelchair alarm"
+  ],
+  "bed": [
+    "bed occupancy"
+  ],
+  "occupancy": [
+    "bed occupancy"
+  ],
+  "air": [
+    "air quality monitor",
+    "air pollution monitor",
+    "connected air quality buzzer",
+    "remote air quality servo motor",
+    "remote air quality relay module",
+    "wireless air quality dc motor",
+    "automated air quality servo motor",
+    "remote air quality dc motor",
+    "automated air quality pump"
+  ],
+  "monitor": [
+    "air quality monitor",
+    "air pollution monitor",
+    "water quality monitor",
+    "noise pollution monitor",
+    "soil erosion monitor",
+    "tire pressure monitor",
+    "fitting room monitor",
+    "solar panel monitor",
+    "posture monitor",
+    "activity monitor",
+    "lab equipment monitor"
+  ],
+  "oxygen": [
+    "oxygen level meter"
+  ],
+  "level": [
+    "oxygen level meter",
+    "automated water level pump",
+    "networked water level dc motor",
+    "smart water level led"
+  ],
+  "meter": [
+    "oxygen level meter",
+    "smart meter"
+  ],
+  "elderly": [
+    "elderly care system"
+  ],
+  "care": [
+    "elderly care system"
+  ],
+  "pollution": [
+    "air pollution monitor",
+    "noise pollution monitor"
+  ],
+  "water": [
+    "water quality monitor",
+    "networked water quality pump",
+    "automated water level pump",
+    "networked water level dc motor",
+    "automated water quality relay module",
+    "smart water level led"
+  ],
+  "noise": [
+    "noise pollution monitor"
+  ],
+  "station": [
+    "weather station"
+  ],
+  "flood": [
+    "flood detection"
+  ],
+  "landslide": [
+    "landslide detection"
+  ],
+  "erosion": [
+    "soil erosion monitor"
+  ],
+  "tsunami": [
+    "tsunami alert"
+  ],
+  "vehicle": [
+    "vehicle tracking",
+    "autonomous vehicle",
+    "vehicle emergency"
+  ],
+  "parking": [
+    "parking space detector"
+  ],
+  "space": [
+    "parking space detector"
+  ],
+  "traffic": [
+    "traffic light control"
+  ],
+  "autonomous": [
+    "autonomous vehicle",
+    "autonomous cleaner",
+    "autonomous soil temperature buzzer",
+    "autonomous smoke dc motor",
+    "autonomous laser pump",
+    "autonomous carbon monoxide pump",
+    "autonomous fingerprint relay module",
+    "autonomous ldr pump",
+    "autonomous heart rate led",
+    "autonomous motion pump",
+    "autonomous ldr servo motor"
+  ],
+  "drowsy": [
+    "drowsy driver alarm"
+  ],
+  "driver": [
+    "drowsy driver alarm"
+  ],
+  "fuel": [
+    "fuel monitoring"
+  ],
+  "tire": [
+    "tire pressure monitor"
+  ],
+  "pressure": [
+    "tire pressure monitor",
+    "smart pressure servo motor",
+    "remote pressure pump",
+    "iot pressure dc motor",
+    "connected pressure servo motor"
+  ],
+  "emergency": [
+    "vehicle emergency"
+  ],
+  "management": [
+    "inventory management",
+    "queue management",
+    "battery management",
+    "library management"
+  ],
+  "shelf": [
+    "smart shelf"
+  ],
+  "customer": [
+    "customer counter"
+  ],
+  "counter": [
+    "customer counter"
+  ],
+  "anti-theft": [
+    "anti-theft system"
+  ],
+  "price": [
+    "price display"
+  ],
+  "display": [
+    "price display"
+  ],
+  "queue": [
+    "queue management"
+  ],
+  "fitting": [
+    "fitting room monitor"
+  ],
+  "room": [
+    "fitting room monitor"
+  ],
+  "product": [
+    "product expiry alert"
+  ],
+  "expiry": [
+    "product expiry alert"
+  ],
+  "solar": [
+    "solar panel monitor"
+  ],
+  "panel": [
+    "solar panel monitor"
+  ],
+  "energy": [
+    "energy consumption",
+    "renewable energy"
+  ],
+  "consumption": [
+    "energy consumption"
+  ],
+  "battery": [
+    "battery management"
+  ],
+  "factor": [
+    "power factor correction"
+  ],
+  "correction": [
+    "power factor correction"
+  ],
+  "load": [
+    "load balancing"
+  ],
+  "balancing": [
+    "load balancing"
+  ],
+  "surge": [
+    "surge protection"
+  ],
+  "protection": [
+    "surge protection"
+  ],
+  "renewable": [
+    "renewable energy"
+  ],
+  "smartwatch": [
+    "smartwatch"
+  ],
+  "fitness": [
+    "fitness tracker"
+  ],
+  "tracker": [
+    "fitness tracker",
+    "sleep tracker"
+  ],
+  "posture": [
+    "posture monitor"
+  ],
+  "vest": [
+    "temperature vest"
+  ],
+  "activity": [
+    "activity monitor"
+  ],
+  "sleep": [
+    "sleep tracker"
+  ],
+  "location": [
+    "location bracelet"
+  ],
+  "bracelet": [
+    "location bracelet"
+  ],
+  "medication": [
+    "medication wristband"
+  ],
+  "wristband": [
+    "medication wristband"
+  ],
+  "classroom": [
+    "classroom attendance"
+  ],
+  "attendance": [
+    "classroom attendance"
+  ],
+  "exam": [
+    "smart exam hall"
+  ],
+  "hall": [
+    "smart exam hall"
+  ],
+  "student": [
+    "student progress track",
+    "student safety alert"
+  ],
+  "progress": [
+    "student progress track"
+  ],
+  "track": [
+    "student progress track"
+  ],
+  "lab": [
+    "lab equipment monitor"
+  ],
+  "library": [
+    "library management"
+  ],
+  "campus": [
+    "campus security"
+  ],
+  "experiment": [
+    "experiment logging"
+  ],
+  "logging": [
+    "experiment logging"
+  ],
+  "line": [
+    "line follower robot"
+  ],
+  "follower": [
+    "line follower robot"
+  ],
+  "robot": [
+    "line follower robot",
+    "warehouse robot",
+    "rescue robot"
+  ],
+  "obstacle": [
+    "obstacle avoider"
+  ],
+  "avoider": [
+    "obstacle avoider"
+  ],
+  "rescue": [
+    "rescue robot"
+  ],
+  "robotic": [
+    "robotic arm"
+  ],
+  "arm": [
+    "robotic arm"
+  ],
+  "drone": [
+    "drone"
+  ],
+  "cleaner": [
+    "autonomous cleaner"
+  ],
+  "pick": [
+    "pick and place"
+  ],
+  "and": [
+    "pick and place"
+  ],
+  "place": [
+    "pick and place"
+  ],
+  "advanced": [
+    "advanced color pump",
+    "advanced gas buzzer",
+    "advanced soil moisture buzzer",
+    "advanced ultrasonic buzzer",
+    "advanced motion dc motor"
+  ],
+  "color": [
+    "advanced color pump",
+    "networked color buzzer",
+    "automated color led",
+    "connected color buzzer",
+    "networked color led"
+  ],
+  "pump": [
+    "advanced color pump",
+    "smart ph pump",
+    "wireless ec pump",
+    "networked water quality pump",
+    "automated soil moisture pump",
+    "automated water level pump",
+    "iot pir pump",
+    "remote pressure pump",
+    "autonomous laser pump",
+    "autonomous carbon monoxide pump",
+    "automated ultrasonic pump",
+    "autonomous ldr pump",
+    "autonomous motion pump",
+    "connected carbon monoxide pump",
+    "intelligent carbon monoxide pump",
+    "networked ldr pump",
+    "automated air quality pump"
+  ],
+  "servo": [
+    "smart pressure servo motor",
+    "remote air quality servo motor",
+    "connected laser servo motor",
+    "connected soil moisture servo motor",
+    "intelligent laser servo motor",
+    "intelligent heart rate servo motor",
+    "intelligent light servo motor",
+    "iot humidity servo motor",
+    "automated air quality servo motor",
+    "wireless gas servo motor",
+    "networked laser servo motor",
+    "connected pressure servo motor",
+    "automated flame servo motor",
+    "autonomous ldr servo motor"
+  ],
+  "motor": [
+    "smart pressure servo motor",
+    "remote soil temperature dc motor",
+    "remote air quality servo motor",
+    "smart pir dc motor",
+    "autonomous smoke dc motor",
+    "intelligent ultrasonic dc motor",
+    "connected laser servo motor",
+    "connected soil moisture servo motor",
+    "iot pressure dc motor",
+    "networked water level dc motor",
+    "intelligent pir dc motor",
+    "intelligent laser servo motor",
+    "intelligent heart rate servo motor",
+    "iot ph dc motor",
+    "intelligent light servo motor",
+    "iot humidity servo motor",
+    "wireless air quality dc motor",
+    "remote ir dc motor",
+    "automated air quality servo motor",
+    "wireless gas servo motor",
+    "remote air quality dc motor",
+    "networked laser servo motor",
+    "automated fingerprint dc motor",
+    "connected pressure servo motor",
+    "advanced motion dc motor",
+    "automated flame servo motor",
+    "autonomous ldr servo motor"
+  ],
+  "remote": [
+    "remote soil temperature dc motor",
+    "remote air quality servo motor",
+    "remote humidity led",
+    "remote air quality relay module",
+    "remote pressure pump",
+    "remote ultrasonic led",
+    "remote pir relay module",
+    "remote ir dc motor",
+    "remote air quality dc motor",
+    "remote laser buzzer"
+  ],
+  "dc": [
+    "remote soil temperature dc motor",
+    "smart pir dc motor",
+    "autonomous smoke dc motor",
+    "intelligent ultrasonic dc motor",
+    "iot pressure dc motor",
+    "networked water level dc motor",
+    "intelligent pir dc motor",
+    "iot ph dc motor",
+    "wireless air quality dc motor",
+    "remote ir dc motor",
+    "remote air quality dc motor",
+    "automated fingerprint dc motor",
+    "advanced motion dc motor"
+  ],
+  "wireless": [
+    "wireless flame buzzer",
+    "wireless motion led",
+    "wireless ec pump",
+    "wireless humidity relay module",
+    "wireless air quality dc motor",
+    "wireless gas servo motor"
+  ],
+  "flame": [
+    "wireless flame buzzer",
+    "automated flame buzzer",
+    "networked flame relay module",
+    "automated flame relay module",
+    "automated flame servo motor"
+  ],
+  "buzzer": [
+    "wireless flame buzzer",
+    "networked color buzzer",
+    "connected air quality buzzer",
+    "connected light buzzer",
+    "autonomous soil temperature buzzer",
+    "connected ldr buzzer",
+    "networked laser buzzer",
+    "iot ec buzzer",
+    "advanced gas buzzer",
+    "advanced soil moisture buzzer",
+    "automated ultrasonic buzzer",
+    "smart soil moisture buzzer",
+    "automated flame buzzer",
+    "intelligent ph buzzer",
+    "connected color buzzer",
+    "networked soil temperature buzzer",
+    "advanced ultrasonic buzzer",
+    "remote laser buzzer",
+    "smart heart rate buzzer"
+  ],
+  "networked": [
+    "networked color buzzer",
+    "networked humidity led",
+    "networked laser buzzer",
+    "networked water quality pump",
+    "networked water level dc motor",
+    "networked laser relay module",
+    "networked soil temperature buzzer",
+    "networked fingerprint relay module",
+    "networked flame relay module",
+    "networked color led",
+    "networked smoke led",
+    "networked laser servo motor",
+    "networked ldr pump"
+  ],
+  "connected": [
+    "connected air quality buzzer",
+    "connected light buzzer",
+    "connected ldr buzzer",
+    "connected laser servo motor",
+    "connected soil moisture servo motor",
+    "connected smoke led",
+    "connected ec relay module",
+    "connected color buzzer",
+    "connected soil temperature led",
+    "connected heart rate relay module",
+    "connected carbon monoxide pump",
+    "connected pressure servo motor"
+  ],
+  "humidity": [
+    "networked humidity led",
+    "remote humidity led",
+    "wireless humidity relay module",
+    "iot humidity servo motor"
+  ],
+  "led": [
+    "networked humidity led",
+    "wireless motion led",
+    "automated color led",
+    "remote humidity led",
+    "iot motion led",
+    "iot laser led",
+    "smart soil temperature led",
+    "connected smoke led",
+    "automated soil moisture led",
+    "remote ultrasonic led",
+    "intelligent fingerprint led",
+    "iot light led",
+    "autonomous heart rate led",
+    "connected soil temperature led",
+    "smart water level led",
+    "networked color led",
+    "networked smoke led",
+    "iot ph led",
+    "iot ldr led",
+    "iot ir led"
+  ],
+  "ph": [
+    "smart ph pump",
+    "intelligent ph buzzer",
+    "iot ph dc motor",
+    "smart ph relay module",
+    "intelligent ph relay module",
+    "iot ph led"
+  ],
+  "pir": [
+    "smart pir dc motor",
+    "iot pir pump",
+    "intelligent pir dc motor",
+    "remote pir relay module"
+  ],
+  "smoke": [
+    "autonomous smoke dc motor",
+    "connected smoke led",
+    "networked smoke led"
+  ],
+  "ldr": [
+    "connected ldr buzzer",
+    "intelligent ldr relay module",
+    "autonomous ldr pump",
+    "iot ldr led",
+    "networked ldr pump",
+    "autonomous ldr servo motor"
+  ],
+  "iot": [
+    "iot motion led",
+    "iot laser led",
+    "iot pir pump",
+    "iot ec buzzer",
+    "iot pressure dc motor",
+    "iot temperature relay module",
+    "iot light led",
+    "iot ph dc motor",
+    "iot humidity servo motor",
+    "iot ph led",
+    "iot ldr led",
+    "iot ir led"
+  ],
+  "ec": [
+    "wireless ec pump",
+    "iot ec buzzer",
+    "connected ec relay module"
+  ],
+  "intelligent": [
+    "intelligent fingerprint relay module",
+    "intelligent ultrasonic dc motor",
+    "intelligent ldr relay module",
+    "intelligent pir dc motor",
+    "intelligent ph buzzer",
+    "intelligent laser servo motor",
+    "intelligent fingerprint led",
+    "intelligent heart rate servo motor",
+    "intelligent light servo motor",
+    "intelligent ph relay module",
+    "intelligent carbon monoxide pump"
+  ],
+  "fingerprint": [
+    "intelligent fingerprint relay module",
+    "autonomous fingerprint relay module",
+    "intelligent fingerprint led",
+    "networked fingerprint relay module",
+    "automated fingerprint dc motor"
+  ],
+  "relay": [
+    "intelligent fingerprint relay module",
+    "smart ir relay module",
+    "remote air quality relay module",
+    "intelligent ldr relay module",
+    "wireless humidity relay module",
+    "connected ec relay module",
+    "networked laser relay module",
+    "iot temperature relay module",
+    "autonomous fingerprint relay module",
+    "automated water quality relay module",
+    "connected heart rate relay module",
+    "networked fingerprint relay module",
+    "remote pir relay module",
+    "networked flame relay module",
+    "smart ph relay module",
+    "intelligent ph relay module",
+    "automated flame relay module"
+  ],
+  "module": [
+    "intelligent fingerprint relay module",
+    "smart ir relay module",
+    "remote air quality relay module",
+    "intelligent ldr relay module",
+    "wireless humidity relay module",
+    "connected ec relay module",
+    "networked laser relay module",
+    "iot temperature relay module",
+    "autonomous fingerprint relay module",
+    "automated water quality relay module",
+    "connected heart rate relay module",
+    "networked fingerprint relay module",
+    "remote pir relay module",
+    "networked flame relay module",
+    "smart ph relay module",
+    "intelligent ph relay module",
+    "automated flame relay module"
+  ],
+  "ultrasonic": [
+    "intelligent ultrasonic dc motor",
+    "automated ultrasonic buzzer",
+    "remote ultrasonic led",
+    "automated ultrasonic pump",
+    "advanced ultrasonic buzzer"
+  ],
+  "laser": [
+    "connected laser servo motor",
+    "networked laser buzzer",
+    "iot laser led",
+    "autonomous laser pump",
+    "networked laser relay module",
+    "intelligent laser servo motor",
+    "networked laser servo motor",
+    "remote laser buzzer"
+  ],
+  "moisture": [
+    "automated soil moisture pump",
+    "advanced soil moisture buzzer",
+    "connected soil moisture servo motor",
+    "automated soil moisture led",
+    "smart soil moisture buzzer"
+  ],
+  "ir": [
+    "smart ir relay module",
+    "remote ir dc motor",
+    "iot ir led"
+  ],
+  "gas": [
+    "advanced gas buzzer",
+    "wireless gas servo motor"
+  ],
+  "carbon": [
+    "autonomous carbon monoxide pump",
+    "connected carbon monoxide pump",
+    "intelligent carbon monoxide pump"
+  ],
+  "monoxide": [
+    "autonomous carbon monoxide pump",
+    "connected carbon monoxide pump",
+    "intelligent carbon monoxide pump"
+  ],
+  "heart": [
+    "autonomous heart rate led",
+    "connected heart rate relay module",
+    "intelligent heart rate servo motor",
+    "smart heart rate buzzer"
+  ],
+  "rate": [
+    "autonomous heart rate led",
+    "connected heart rate relay module",
+    "intelligent heart rate servo motor",
+    "smart heart rate buzzer"
+  ]
+}

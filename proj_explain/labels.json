@@ -1,0 +1,18 @@
+{
+  "arduino_uno": 0,
+  "ardunio_mega": 1,
+  "ardunio_nano": 2,
+  "bluetooth_module": 3,
+  "bo_motor": 4,
+  "breadboard": 5,
+  "esp32": 6,
+  "ir_sensor": 7,
+  "jumper_wire": 8,
+  "led": 9,
+  "motor_driver_l298": 10,
+  "no_components": 11,
+  "pir_sensor": 12,
+  "relay_module": 13,
+  "soil_moisture_sensor": 14,
+  "ultrasonic_sensor": 15
+}

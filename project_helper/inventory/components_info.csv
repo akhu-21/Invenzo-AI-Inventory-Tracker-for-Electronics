@@ -1,0 +1,16 @@
+component,description,usage,working,example
+arduino uno,Arduino UNO is a small computer used to control devices.,Used in IoT projects.,Runs code to control sensors and motors.,Blink LED using Arduino
+arduino mega,Arduino Mega has more pins for bigger projects.,Used in complex systems.,Handles many inputs and outputs.,Used in home automation
+arduino nano,Arduino Nano is a small version of Arduino.,Used in compact devices.,Works like UNO but smaller.,Used in mini robots
+esp32,ESP32 has WiFi and Bluetooth.,Used in IoT systems.,Sends data wirelessly.,Used in smart home apps
+bluetooth module,Used for wireless communication.,Used to connect mobile.,Transfers data via Bluetooth.,Control LED using phone
+bo motor,A small motor for movement.,Used in robots.,Converts electricity to motion.,Used in robot wheels
+motor driver l298,Controls motor speed and direction.,Used in robotics.,Drives motors using signals.,Move robot forward/backward
+breadboard,Used to build circuits without soldering.,Used for testing circuits.,Has internal connections.,Connect LED easily
+jumper wire,Used to connect components.,Used in circuits.,Transfers signals.,Connect Arduino to breadboard
+led,A light that glows with current.,Used as indicator.,Emits light.,Power indicator
+relay module,An electronic switch.,Used to control devices.,Turns ON/OFF circuits.,Control fan using Arduino
+pir sensor,Detects human motion.,Used in security systems.,Detects heat movement.,Motion detection light
+soil moisture sensor,Measures soil water level.,Used in farming.,Detects moisture.,Automatic watering system
+ultrasonic sensor,Measures distance.,Used in obstacle detection.,Uses sound waves.,Parking system
+ir sensor,Detects objects using infrared.,Used in robots.,Uses IR signals.,Line follower robot

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Master Admin Panel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="brand-block">
+    <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+    <h2>Master Admin Panel - Manage Users</h2>
+  </div>
+  <div>
+    <span id="adminUsername" style="margin-right: 20px;"></span>
+    <button class="btn-navbar" onclick="navigateBack()">Back</button>
+    <button class="btn-navbar" onclick="goToDashboard()">Dashboard</button>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="admin-container">
+
+  <!-- Add/Edit User Section -->
+  <div class="section">
+    <h3>Manage Center Users</h3>
+    <div class="form-group">
+      <input type="hidden" id="editingUserID">
+      <input type="text" id="newUsername" placeholder="Username" class="form-input">
+      <input type="password" id="newPassword" placeholder="Password" class="form-input">
+      <select id="centerNum" class="form-input">
+        <option value="">Select Center</option>
+        <option value="1">yelahanka</option>
+        <option value="2">mysore road</option>
+        <option value="3">JP nagar</option>
+        <option value="4">manglore</option>
+        <option value="5">mysore</option>
+        <option value="6">belagavi</option>
+        <option value="7">hubballi</option>
+        <option value="8">kalaburgi</option>
+        <option value="9">tumakur</option>
+      </select>
+      <button class="btn-primary" id="submitBtn" onclick="submitUser()">Add User</button>
+      <button class="btn-secondary" id="cancelBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Users List Section -->
+  <div class="section">
+    <h3>Center Users List</h3>
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Center</th>
+          <th>Password</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="userTable">
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+
+<script>
+
+// Check if user is logged in as master
+let role = checkSession();
+if(role !== "master"){
+  window.location = "index.html";
+}
+
+// Display current user
+let username = localStorage.getItem("username");
+document.getElementById("adminUsername").textContent = "Welcome: " + username;
+
+// Load users on page load
+loadUsersList();
+
+function loadUsersList(){
+  let users = getCenterUsers();
+  // Sort by center number so centers appear in order (center1, center2, ...)
+  users.sort((a, b) => (a.centerNum || 0) - (b.centerNum || 0));
+  let table = "";
+
+  users.forEach(user => {
+    table += `
+    <tr>
+      <td>${user.centerNum}</td>
+      <td>${user.username}</td>
+      <td>${user.center}</td>
+      <td>*****</td>
+      <td>
+        <button class="btn-edit" onclick="editUser(${user.id})">Edit</button>
+        <button class="btn-delete" onclick="deleteUser(${user.id})">Delete</button>
+      </td>
+    </tr>
+    `;
+  });
+
+  document.getElementById("userTable").innerHTML = table;
+}
+
+function submitUser(){
+  let username = document.getElementById("newUsername").value.trim();
+  let password = document.getElementById("newPassword").value;
+  let centerNum = document.getElementById("centerNum").value;
+  let editingUserID = document.getElementById("editingUserID").value;
+
+  if(username === "" || password === "" || centerNum === ""){
+    alert("All fields are required!");
+    return;
+  }
+
+  if(password.length < 6){
+    alert("Password must be at least 6 characters!");
+    return;
+  }
+
+  let centerName = getCenterName(parseInt(centerNum));
+
+  if(editingUserID !== ""){
+    // Update existing user
+    if(updateCenterUser(parseInt(editingUserID), username, password, parseInt(centerNum), centerName)){
+      alert("User updated successfully!");
+      cancelEdit();
+      loadUsersList();
+    }
+  } else {
+    // Add new user
+    if(addCenterUser(username, password, parseInt(centerNum), centerName)){
+      alert("User added successfully!");
+      clearForm();
+      loadUsersList();
+    }
+  }
+}
+
+function editUser(id){
+  let users = getCenterUsers();
+  let user = users.find(u => u.id === id);
+
+  if(user){
+    document.getElementById("editingUserID").value = user.id;
+    document.getElementById("newUsername").value = user.username;
+    document.getElementById("newPassword").value = user.password;
+    document.getElementById("centerNum").value = user.centerNum;
+    document.getElementById("submitBtn").textContent = "Update User";
+    document.getElementById("submitBtn").onclick = function(){
+      submitUser();
+    };
+    document.getElementById("cancelBtn").style.display = "inline-block";
+    document.getElementById("newUsername").focus();
+  }
+}
+
+function deleteUser(id){
+  if(deleteCenterUser(id)){
+    loadUsersList();
+  }
+}
+
+function cancelEdit(){
+  clearForm();
+  document.getElementById("editingUserID").value = "";
+  document.getElementById("submitBtn").textContent = "Add User";
+  document.getElementById("cancelBtn").style.display = "none";
+}
+
+function clearForm(){
+  document.getElementById("newUsername").value = "";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("centerNum").value = "";
+}
+
+function goToDashboard(){
+  window.location = "masterdashboard.html";
+}
+
+</script>
+
+</body>
+</html>

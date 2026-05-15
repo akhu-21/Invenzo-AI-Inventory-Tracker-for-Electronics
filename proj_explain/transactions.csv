@@ -1,0 +1,6 @@
+components
+"arduino,led,resistor"
+"arduino,breadboard,jumper wire"
+"arduino,ultrasonic sensor,buzzer"
+"arduino,soil moisture sensor,pump"
+"motor driver l298,bo motor"

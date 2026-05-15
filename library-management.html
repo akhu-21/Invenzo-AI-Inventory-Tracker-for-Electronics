@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Library Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="brand-block">
+    <img src="SKILLLAB.png" alt="Invenzo" class="brand-logo">
+    <h2 id="centerTitle">Library Management</h2>
+  </div>
+  <div>
+    <span id="centerInfo" style="margin-right: 20px;"></span>
+    <button class="btn-navbar" onclick="navigateBack()" style="margin-right: 8px;">Back</button>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="center-container">
+
+  <div class="section" id="projectLibrarySection">
+    <h3>📚 Library Management</h3>
+    <p style="margin-bottom: 12px; color:#cbd5e1;">Select a registered student to issue or return items.</p>
+
+    <h4 style="margin-top: 4px;">Select Student</h4>
+    <div class="form-group" style="grid-template-columns: 1fr auto auto;">
+      <select id="studentSelector" class="form-input">
+        <option value="">-- Select a student --</option>
+      </select>
+      <button class="btn-primary" onclick="viewRegisteredStudents()" style="flex: 0 0 auto;">View All Students</button>
+    </div>
+
+    <h4 style="margin-top: 20px;">Issue Item</h4>
+    <div class="form-group">
+      <input type="text" id="issueItemName" placeholder="Item Name" class="form-input">
+      <input type="number" id="issueQuantity" placeholder="Quantity" class="form-input" min="1">
+      <button class="btn-primary" onclick="issueProjectItem()">Issue Item</button>
+    </div>
+
+    <h4 style="margin-top: 20px;">Return Item</h4>
+    <div class="form-group">
+      <input type="text" id="returnItemName" placeholder="Item Name" class="form-input">
+      <input type="number" id="returnQuantity" placeholder="Quantity" class="form-input" min="1">
+      <button class="btn-primary" onclick="returnProjectItem()">Return Item</button>
+    </div>
+
+    <h4 style="margin-top: 20px;">Issue / Return History</h4>
+    <table class="inventory-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Student Username</th>
+          <th>Student Email</th>
+          <th>Item</th>
+          <th>Quantity</th>
+          <th>Type</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="projectLibraryHistoryTable"></tbody>
+    </table>
+
+    <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js?v=hubballi-fix-2"></script>
+
+<script>
+
+// Check if user is logged in as center user
+let role = checkSession();
+if(role !== "center"){
+  window.location = "index.html";
+}
+
+// Display current user info
+let centerNum = parseInt(localStorage.getItem("centerID"));
+let centerName = localStorage.getItem("centerName");
+let username = localStorage.getItem("username");
+
+document.getElementById("centerTitle").textContent = "Library Management - " + centerName;
+document.getElementById("centerInfo").textContent = username + " - " + centerName;
+
+// Load registered students for this center
+loadCenterStudents();
+
+// ==================== CENTER STUDENT MANAGEMENT ====================
+
+function getCenterStudents() {
+  const students = JSON.parse(localStorage.getItem('students') || '[]');
+  const centerID = localStorage.getItem('centerID');
+  // Filter students who belong to this center and are approved
+  return students.filter(s => s.center === centerID && s.approved === true);
+}
+
+function loadCenterStudents() {
+  const students = getCenterStudents();
+  const selector = document.getElementById('studentSelector');
+  
+  // Clear existing options except the first one
+  selector.innerHTML = '<option value="">-- Select a student --</option>';
+  
+  // Add students as options
+  students.forEach(student => {
+    const option = document.createElement('option');
+    option.value = student.username;
+    option.textContent = `${student.username} (${student.email})`;
+    selector.appendChild(option);
+  });
+}
+
+function viewRegisteredStudents() {
+  const students = getCenterStudents();
+  
+  if (students.length === 0) {
+    alert('No registered students for this center yet.');
+    return;
+  }
+  
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;';
+  
+  let html = `
+    <div style="background: white; border-radius: 12px; max-width: 700px; width: 100%; max-height: 80vh; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0; color: #111827; font-size: 20px;">Registered Students</h2>
+        <button onclick="this.closest('div').parentElement.remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+      </div>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+            <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Username</th>
+            <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Email</th>
+            <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Registered On</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  
+  students.forEach(student => {
+    const date = new Date(student.requestedAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+    html += `
+      <tr style="border-bottom: 1px solid #e5e7eb;">
+        <td style="padding: 12px; color: #111827; font-weight: 500;">${student.username}</td>
+        <td style="padding: 12px; color: #6b7280;">${student.email}</td>
+        <td style="padding: 12px; color: #6b7280;">${date}</td>
+      </tr>
+    `;
+  });
+  
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+  
+  modal.innerHTML = html;
+  document.body.appendChild(modal);
+  modal.querySelector('div').onclick = (e) => e.stopPropagation();
+}
+
+function getSelectedStudentUsername() {
+  return document.getElementById('studentSelector').value;
+}
+
+// ==================== PROJECT LIBRARY FUNCTIONS ====================
+
+function getProjectLibraryStateKey() {
+  return `projectLibraryState_center_${centerNum}`;
+}
+
+function getProjectLibraryState() {
+  try {
+    const key = getProjectLibraryStateKey();
+    const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+    return {
+      selectedProject: parsed.selectedProject || "",
+      projects: parsed.projects || {}
+    };
+  } catch (err) {
+    console.error("Failed to read project library state:", err);
+    return { selectedProject: "", projects: {} };
+  }
+}
+
+function saveProjectLibraryState(state) {
+  localStorage.setItem(getProjectLibraryStateKey(), JSON.stringify(state));
+}
+
+function ensureProjectRecord(state, projectName) {
+  if (!state.projects[projectName]) {
+    state.projects[projectName] = {
+      students: [],
+      history: []
+    };
+  }
+  return state.projects[projectName];
+}
+
+function getActiveProjectName() {
+  const selectEl = document.getElementById("dashboardProjectSelect");
+  return canonicalProjectName(selectEl && selectEl.value ? selectEl.value : "");
+}
+
+function canonicalProjectName(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+
+  // Backward compatibility: old project label now maps to Skill Lab.
+  if (normalizeProjectText(raw) === "erafoundation") {
+    return "Skill Lab";
+  }
+
+  return raw;
+}
+
+function initProjectLibrarySection() {
+  const state = getProjectLibraryState();
+  const selectEl = document.getElementById("dashboardProjectSelect");
+
+  let migrated = false;
+  const projectKeys = Object.keys(state.projects || {});
+  const legacyKey = projectKeys.find((key) => normalizeProjectText(key) === "erafoundation");
+  if (legacyKey && !state.projects["Skill Lab"]) {
+    state.projects["Skill Lab"] = state.projects[legacyKey];
+    delete state.projects[legacyKey];
+    migrated = true;
+  }
+
+  state.selectedProject = canonicalProjectName(state.selectedProject);
+  if (migrated) {
+    saveProjectLibraryState(state);
+  }
+
+  if (selectEl && state.selectedProject) {
+    selectEl.value = state.selectedProject;
+  }
+
+  renderProjectLibraryTables();
+}
+
+function applyProjectSelection() {
+  const selectedProject = canonicalProjectName(getActiveProjectName());
+  if (!selectedProject) {
+    alert("Please select a project first.");
+    return;
+  }
+
+  const state = getProjectLibraryState();
+  state.selectedProject = selectedProject;
+  ensureProjectRecord(state, selectedProject);
+  saveProjectLibraryState(state);
+  renderProjectLibraryTables();
+  alert(`Project selected: ${selectedProject}`);
+}
+
+function getCurrentProjectData() {
+  const state = getProjectLibraryState();
+  const selectedProject = canonicalProjectName(getActiveProjectName() || state.selectedProject);
+
+  if (!selectedProject) {
+    return { state, selectedProject: "", projectData: null };
+  }
+
+  state.selectedProject = selectedProject;
+  const projectData = ensureProjectRecord(state, selectedProject);
+  return { state, selectedProject, projectData };
+}
+
+function normalizeProjectText(value) {
+  return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "");
+}
+
+function findProjectInventoryItemByName(itemName) {
+  const normalizedTarget = normalizeProjectText(itemName);
+  if (!normalizedTarget) {
+    return null;
+  }
+
+  const items = getInventoryForCenter(centerNum);
+  return items.find((item) => {
+    const normalizedItemName = normalizeProjectText(item.name);
+    return normalizedItemName === normalizedTarget || normalizedItemName.includes(normalizedTarget) || normalizedTarget.includes(normalizedItemName);
+  }) || null;
+}
+
+function registerProjectStudent() {
+  const studentName = document.getElementById("libraryStudentName").value.trim();
+  const studentId = document.getElementById("libraryStudentId").value.trim().toUpperCase();
+  const { state, selectedProject, projectData } = getCurrentProjectData();
+
+  if (!selectedProject) {
+    alert("Select a project before registering students.");
+    return;
+  }
+
+  if (!studentName || !studentId) {
+    alert("Student Name and Student ID are required.");
+    return;
+  }
+
+  const exists = projectData.students.some(s => s.student_id === studentId);
+  if (exists) {
+    alert("Student ID already registered for this project.");
+    return;
+  }
+
+  projectData.students.push({
+    student_id: studentId,
+    student_name: studentName,
+    registered_on: new Date().toLocaleString()
+  });
+
+  saveProjectLibraryState(state);
+  document.getElementById("libraryStudentName").value = "";
+  document.getElementById("libraryStudentId").value = "";
+  renderProjectLibraryTables();
+}
+
+function issueProjectItem() {
+  const selectedUsername = getSelectedStudentUsername();
+  const itemName = document.getElementById("issueItemName").value.trim();
+  const quantity = parseInt(document.getElementById("issueQuantity").value, 10);
+  
+  if (!selectedUsername) {
+    alert("Please select a student first.");
+    return;
+  }
+
+  if (!itemName || !Number.isFinite(quantity) || quantity < 1) {
+    alert("Item Name and valid Quantity are required.");
+    return;
+  }
+
+  // Get student info from center students
+  const students = getCenterStudents();
+  const student = students.find(s => s.username === selectedUsername);
+  
+  if (!student) {
+    alert("Student not found in this center.");
+    return;
+  }
+
+  // Get inventory item
+  const targetItem = findProjectInventoryItemByName(itemName);
+  let historyItemName = itemName;
+
+  if (targetItem) {
+    if (targetItem.quantity < quantity) {
+      alert("Not enough stock to issue this quantity.");
+      return;
+    }
+    historyItemName = targetItem.name;
+    updateInventoryItem(
+      centerNum,
+      targetItem.id,
+      targetItem.sku || "-",
+      targetItem.name,
+      targetItem.quantity - quantity,
+      targetItem.price,
+      targetItem.category || "Other"
+    );
+  }
+
+  // Save to issue history
+  const historyKey = `issueHistory_center_${centerNum}`;
+  const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  history.push({
+    date: new Date().toLocaleString(),
+    student_username: student.username,
+    student_email: student.email,
+    item_name: historyItemName,
+    quantity,
+    type: "ISSUE"
+  });
+  localStorage.setItem(historyKey, JSON.stringify(history));
+
+  document.getElementById("issueItemName").value = "";
+  document.getElementById("issueQuantity").value = "";
+  alert(`Issued ${quantity}x ${historyItemName} to ${student.username}`);
+  renderProjectLibraryTables();
+}
+
+function returnProjectItem() {
+  const selectedUsername = getSelectedStudentUsername();
+  const itemName = document.getElementById("returnItemName").value.trim();
+  const quantity = parseInt(document.getElementById("returnQuantity").value, 10);
+
+  if (!selectedUsername) {
+    alert("Please select a student first.");
+    return;
+  }
+
+  if (!itemName || !Number.isFinite(quantity) || quantity < 1) {
+    alert("Item Name and valid Quantity are required.");
+    return;
+  }
+
+  // Get student info
+  const students = getCenterStudents();
+  const student = students.find(s => s.username === selectedUsername);
+  
+  if (!student) {
+    alert("Student not found in this center.");
+    return;
+  }
+
+  // Get inventory item
+  const targetItem = findProjectInventoryItemByName(itemName);
+  let historyItemName = itemName;
+
+  if (targetItem) {
+    historyItemName = targetItem.name;
+    updateInventoryItem(
+      centerNum,
+      targetItem.id,
+      targetItem.sku || "-",
+      targetItem.name,
+      targetItem.quantity + quantity,
+      targetItem.price,
+      targetItem.category || "Other"
+    );
+  }
+
+  // Save to return history
+  const historyKey = `issueHistory_center_${centerNum}`;
+  const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  history.push({
+    date: new Date().toLocaleString(),
+    student_username: student.username,
+    student_email: student.email,
+    item_name: historyItemName,
+    quantity,
+    type: "RETURN"
+  });
+  localStorage.setItem(historyKey, JSON.stringify(history));
+
+  document.getElementById("returnItemName").value = "";
+  document.getElementById("returnQuantity").value = "";
+  alert(`Returned ${quantity}x ${historyItemName} from ${student.username}`);
+  renderProjectLibraryTables();
+}
+
+function renderProjectLibraryTables() {
+  const historyTable = document.getElementById("projectLibraryHistoryTable");
+  const historyKey = `issueHistory_center_${centerNum}`;
+  const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  
+  // Render history table
+  if (historyTable) {
+    historyTable.innerHTML = '';
+    history.forEach(entry => {
+      const row = historyTable.insertRow();
+      row.innerHTML = `
+        <td>${entry.date}</td>
+        <td>${entry.student_username}</td>
+        <td>${entry.student_email}</td>
+        <td>${entry.item_name}</td>
+        <td>${entry.quantity}</td>
+        <td><strong>${entry.type}</strong></td>
+        <td><button onclick="deleteHistoryEntry('${entry.date}')" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">Delete</button></td>
+      `;
+    });
+  }
+}
+
+function deleteHistoryEntry(date) {
+  if (!confirm("Delete this history record?")) {
+    return;
+  }
+  const historyKey = `issueHistory_center_${centerNum}`;
+  const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  const filtered = history.filter(h => h.date !== date);
+  localStorage.setItem(historyKey, JSON.stringify(filtered));
+  renderProjectLibraryTables();
+
+  if (!selectedProject || !projectData) {
+    studentsTable.innerHTML = "<tr><td colspan='4' style='text-align:center; padding: 16px;'>Select a project to manage students.</td></tr>";
+    historyTable.innerHTML = "<tr><td colspan='7' style='text-align:center; padding: 16px;'>Select a project to view issue/return history.</td></tr>";
+    return;
+  }
+
+  if (!projectData.students.length) {
+    studentsTable.innerHTML = "<tr><td colspan='4' style='text-align:center; padding: 16px;'>No students registered for this project.</td></tr>";
+  } else {
+    studentsTable.innerHTML = projectData.students.map((student) => `
+      <tr>
+        <td>${student.student_id}</td>
+        <td>${student.student_name}</td>
+        <td>${student.registered_on}</td>
+        <td><button class="btn-delete" onclick="deleteProjectStudent('${student.student_id.replace(/'/g, "\\'")}')">Delete</button></td>
+      </tr>
+    `).join("");
+  }
+
+  if (!projectData.history.length) {
+    historyTable.innerHTML = "<tr><td colspan='7' style='text-align:center; padding: 16px;'>No issue/return activity yet.</td></tr>";
+  } else {
+    historyTable.innerHTML = projectData.history.slice().reverse().map((entry) => `
+      <tr>
+        <td>${entry.date}</td>
+        <td>${entry.student_id}</td>
+        <td>${entry.student_name}</td>
+        <td>${entry.item_name}</td>
+        <td>${entry.quantity}</td>
+        <td>${entry.type}${entry.note ? `<br><span style="font-size:12px; color:#94a3b8;">${entry.note}</span>` : ""}</td>
+        <td><button class="btn-delete" onclick="deleteProjectHistoryEntry(${entry.id})">Delete</button></td>
+      </tr>
+    `).join("");
+  }
+}
+
+function generateProjectReport() {
+  const { selectedProject, projectData } = getCurrentProjectData();
+  if (!selectedProject || !projectData) {
+    alert("Select a project first.");
+    return;
+  }
+
+  const totalStudents = projectData.students.length;
+  const totalIssues = projectData.history.filter(h => h.type === "ISSUE").length;
+  const totalReturns = projectData.history.filter(h => h.type === "RETURN").length;
+  const netQty = projectData.history.reduce((sum, h) => sum + (h.type === "ISSUE" ? h.quantity : -h.quantity), 0);
+
+  alert(
+    `Project Report\n\nProject: ${selectedProject}\nCenter: ${getCenterName(centerNum)}\nRegistered Students: ${totalStudents}\nIssue Records: ${totalIssues}\nReturn Records: ${totalReturns}\nNet Issued Quantity: ${netQty}`
+  );
+}
+
+function downloadProjectReportCSV() {
+  const { selectedProject, projectData } = getCurrentProjectData();
+  if (!selectedProject || !projectData) {
+    alert("Select a project first.");
+    return;
+  }
+
+  const rows = [["Date", "Student ID", "Student Name", "Item", "Quantity", "Type", "Project", "Center"]];
+  projectData.history.forEach((entry) => {
+    rows.push([
+      entry.date,
+      entry.student_id,
+      entry.student_name,
+      entry.item_name,
+      entry.quantity,
+      entry.type,
+      selectedProject,
+      getCenterName(centerNum)
+    ]);
+  });
+
+  const csv = rows.map((row) => row.map((cell) => {
+    const text = String(cell ?? "").replace(/"/g, '""');
+    return `"${text}"`;
+  }).join(",")).join("\n");
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${selectedProject.replace(/\s+/g, "_")}_${getCenterName(centerNum).replace(/\s+/g, "_")}_report.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+// Startup
+initProjectLibrarySection();
+
+</script>
+
+</body>
+</html>
