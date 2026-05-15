@@ -4,16 +4,8 @@
 This inventory system provides a dual-role authentication system with:
 - **Master Admin**: Can access all 9 centers and manage center users
 - **Center Users**: Can access only their assigned center
+- **student login**: Can access profile section and Exploring Iot Components, project helper and AI charbot
 
-## Login Credentials
-
-### Master Admin
-- **Username**: `admin`
-- **Password**: `Admin@123`
-- **Access**: All 9 centers + User management panel
-
-### Default Center Users
-All default center users have the password: `Center@123`
 
 | Center | Username | Center Name |
 |--------|----------|-------------|
